@@ -289,6 +289,8 @@ def main() -> int:
         "since": since,
         "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "findings": findings,
+        # One line naming every failing container, for the alert text (fail_summary = "{headline}").
+        "headline": "; ".join(f"{f['container']}: {', '.join(f['problems'])}" for f in findings)[:300],
     }
     write_atomic(args.json, json.dumps(payload, indent=2))
     write_atomic(LAST_RUN, datetime.now(timezone.utc).isoformat(timespec="seconds"))
