@@ -40,6 +40,11 @@ msgstr "{0} available"
 msgid "{0} of {1} row(s) selected."
 msgstr "{0} of {1} row(s) selected."
 
+#. placeholder {0}: m.open.length
+#: src/components/day-dial.tsx
+msgid "{0} problems open"
+msgstr "{0} problems open"
+
 #. placeholder {0}: selectedIds.size
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
@@ -133,8 +138,8 @@ msgid "24 hours"
 msgstr "24 hours"
 
 #: src/components/day-dial.tsx
-msgid "24-hour maintenance dial"
-msgstr "24-hour maintenance dial"
+#~ msgid "24-hour maintenance dial"
+#~ msgstr "24-hour maintenance dial"
 
 #: src/components/routes/system/charts/container-network.tsx
 msgid "24h (↓ / ↑)"
@@ -166,6 +171,10 @@ msgstr "7d (↓ / ↑)"
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "7d ↓ / ↑"
 msgstr "7d ↓ / ↑"
+
+#: src/components/day-dial.tsx
+msgid "A quiet day: nothing broke and nothing needed fixing."
+msgstr "A quiet day: nothing broke and nothing needed fixing."
 
 #: src/components/routes/report.tsx
 msgid "About this report"
@@ -317,9 +326,18 @@ msgstr "Alert History"
 msgid "Alerts"
 msgstr "Alerts"
 
+#: src/components/day-dial.tsx
+msgid "alerts failed to send"
+msgstr "alerts failed to send"
+
+#: src/components/day-dial.tsx
 #: src/components/routes/report.tsx
 msgid "alerts sent"
 msgstr "alerts sent"
+
+#: src/components/day-dial.tsx
+msgid "Alerts sent"
+msgstr "Alerts sent"
 
 #: src/components/day-dial.tsx
 msgid "All clear"
@@ -348,8 +366,8 @@ msgid "All Systems"
 msgstr "All Systems"
 
 #: src/components/day-dial.tsx
-msgid "Always running:"
-msgstr "Always running:"
+#~ msgid "Always running:"
+#~ msgstr "Always running:"
 
 #: src/components/routes/network.tsx
 msgid "applied"
@@ -383,6 +401,14 @@ msgstr "Auto-fix"
 #: src/components/routes/maintenance.tsx
 msgid "Auto-fix is paused for every service."
 msgstr "Auto-fix is paused for every service."
+
+#: src/components/day-dial.tsx
+msgid "Auto-fix stepped in"
+msgstr "Auto-fix stepped in"
+
+#: src/components/day-dial.tsx
+msgid "Auto-fixes"
+msgstr "Auto-fixes"
 
 #: src/components/copy-to-clipboard.tsx
 msgid "Automatic copy requires a secure context."
@@ -632,8 +658,6 @@ msgstr "Change"
 msgid "Change display units for metrics."
 msgstr "Change display units for metrics."
 
-#: src/components/day-dial.tsx
-#: src/components/day-dial.tsx
 #: src/components/routes/maintenance.tsx
 msgid "Change freeze"
 msgstr "Change freeze"
@@ -702,6 +726,10 @@ msgstr "checks"
 msgid "Checks"
 msgstr "Checks"
 
+#: src/components/day-dial.tsx
+msgid "checks ok"
+msgstr "checks ok"
+
 #: src/components/routes/system/storage-pools-table.tsx
 msgid "Checksum errors"
 msgstr "Checksum errors"
@@ -733,6 +761,10 @@ msgstr "Clear all"
 msgid "Clear matches"
 msgstr "Clear matches"
 
+#: src/components/day-dial.tsx
+msgid "cleared"
+msgstr "cleared"
+
 #: src/components/containers-table/containers-table.tsx
 msgid "Click on a container to view more information."
 msgstr "Click on a container to view more information."
@@ -757,7 +789,6 @@ msgstr "Click to copy"
 msgid "collecting…"
 msgstr "collecting…"
 
-#: src/components/day-dial.tsx
 #: src/components/routes/report.tsx
 msgid "Coming up"
 msgstr "Coming up"
@@ -927,6 +958,10 @@ msgstr "CPU Peak"
 msgid "CPU Steal Time"
 msgstr "CPU Steal Time"
 
+#: src/components/day-dial.tsx
+msgid "CPU temp peak"
+msgstr "CPU temp peak"
+
 #: src/components/systemd-table/systemd-table.tsx
 msgid "CPU time"
 msgstr "CPU time"
@@ -941,6 +976,10 @@ msgstr "CPU Time Breakdown"
 #: src/lib/alerts.ts
 msgid "CPU Usage"
 msgstr "CPU Usage"
+
+#: src/components/day-dial.tsx
+msgid "CPU use each hour (hover for temperature)"
+msgstr "CPU use each hour (hover for temperature)"
 
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Create"
@@ -959,6 +998,7 @@ msgstr "Created"
 msgid "crit — not acknowledgeable"
 msgstr "crit — not acknowledgeable"
 
+#: src/components/day-dial.tsx
 #: src/components/routes/network.tsx
 msgid "critical"
 msgstr "critical"
@@ -1023,8 +1063,8 @@ msgid "Daily and weekly maintenance reports, newest first."
 msgstr "Daily and weekly maintenance reports, newest first."
 
 #: src/components/day-dial.tsx
-msgid "Daily maintenance window"
-msgstr "Daily maintenance window"
+#~ msgid "Daily maintenance window"
+#~ msgstr "Daily maintenance window"
 
 #: src/components/routes/report.tsx
 msgid "Daily report"
@@ -1160,6 +1200,10 @@ msgstr "Documentation"
 #: src/components/routes/registry.tsx
 msgid "Does not validate"
 msgstr "Does not validate"
+
+#: src/components/day-dial.tsx
+msgid "down"
+msgstr "down"
 
 #. Context: System is down
 #: src/components/alerts-history-columns.tsx
@@ -1438,6 +1482,10 @@ msgstr "Firmware"
 msgid "first"
 msgstr "first"
 
+#: src/components/day-dial.tsx
+msgid "Fixed"
+msgstr "Fixed"
+
 #: src/components/routes/maintenance.tsx
 msgid "Fixes · 1h"
 msgstr "Fixes · 1h"
@@ -1562,6 +1610,19 @@ msgstr "Health"
 msgid "Healthy"
 msgstr "Healthy"
 
+#: src/components/day-dial.tsx
+msgid "Healthy for"
+msgstr "Healthy for"
+
+#. placeholder {0}: clock(m.healthySince)
+#: src/components/day-dial.tsx
+msgid "Healthy since {0}"
+msgstr "Healthy since {0}"
+
+#: src/components/day-dial.tsx
+msgid "Healthy streak, up to now"
+msgstr "Healthy streak, up to now"
+
 #: src/components/routes/settings/layout.tsx
 msgid "Heartbeat"
 msgstr "Heartbeat"
@@ -1599,6 +1660,10 @@ msgstr "Host"
 #: src/components/add-system.tsx
 msgid "Host / IP"
 msgstr "Host / IP"
+
+#: src/components/day-dial.tsx
+msgid "host started"
+msgstr "host started"
 
 #: src/components/routes/network.tsx
 msgid "Hosts"
@@ -1694,7 +1759,6 @@ msgstr "Language"
 msgid "Largest by memory"
 msgstr "Largest by memory"
 
-#: src/components/day-dial.tsx
 #: src/components/routes/checks.tsx
 #: src/components/routes/network.tsx
 msgid "last"
@@ -1728,6 +1792,7 @@ msgstr "Last run"
 msgid "Last seen"
 msgstr "Last seen"
 
+#: src/components/day-dial.tsx
 #: src/components/routes/incidents.tsx
 msgid "lasted"
 msgstr "lasted"
@@ -1799,6 +1864,13 @@ msgstr "Load Average 5m"
 msgid "Load Avg"
 msgstr "Load Avg"
 
+#: src/components/day-dial.tsx
+#: src/components/day-dial.tsx
+#: src/components/day-dial.tsx
+msgid "Load spike"
+msgstr "Load spike"
+
+#: src/components/day-dial.tsx
 #: src/components/routes/report.tsx
 #: src/components/routes/spikes.tsx
 msgid "Load spikes"
@@ -1877,8 +1949,8 @@ msgid "Maintenance is paused (kill switch on): no cleanup actions run."
 msgstr "Maintenance is paused (kill switch on): no cleanup actions run."
 
 #: src/components/day-dial.tsx
-msgid "Maintenance window"
-msgstr "Maintenance window"
+#~ msgid "Maintenance window"
+#~ msgstr "Maintenance window"
 
 #. Package version
 #: src/components/routes/system/package-updates-table.tsx
@@ -1951,6 +2023,14 @@ msgstr "Min 1h"
 #: src/components/routes/system/package-updates-table.tsx
 msgid "Minor"
 msgstr "Minor"
+
+#: src/components/day-dial.tsx
+msgid "Minor notice"
+msgstr "Minor notice"
+
+#: src/components/day-dial.tsx
+msgid "minor notices"
+msgstr "minor notices"
 
 #: src/components/routes/migration.tsx
 msgid "Mode"
@@ -2075,8 +2155,12 @@ msgid "next"
 msgstr "next"
 
 #: src/components/day-dial.tsx
-msgid "Next"
-msgstr "Next"
+#~ msgid "Next"
+#~ msgstr "Next"
+
+#: src/components/day-dial.tsx
+msgid "Next maintenance:"
+msgstr "Next maintenance:"
 
 #: src/components/routes/maintenance.tsx
 #: src/components/routes/maintenance.tsx
@@ -2189,6 +2273,10 @@ msgstr "No rule matches."
 msgid "No S.M.A.R.T. attributes available for this device."
 msgstr "No S.M.A.R.T. attributes available for this device."
 
+#: src/components/day-dial.tsx
+msgid "no serious problems"
+msgstr "no serious problems"
+
 #: src/components/routes/network.tsx
 msgid "No services talked to a peer in the last day."
 msgstr "No services talked to a peer in the last day."
@@ -2212,8 +2300,8 @@ msgid "No targets found."
 msgstr "No targets found."
 
 #: src/components/day-dial.tsx
-msgid "No timers due."
-msgstr "No timers due."
+#~ msgid "No timers due."
+#~ msgstr "No timers due."
 
 #: src/components/routes/web.tsx
 msgid "No website log yet. {error}"
@@ -2244,8 +2332,12 @@ msgid "not scheduled"
 msgstr "not scheduled"
 
 #: src/components/day-dial.tsx
-msgid "Nothing scheduled"
-msgstr "Nothing scheduled"
+msgid "notes"
+msgstr "notes"
+
+#: src/components/day-dial.tsx
+#~ msgid "Nothing scheduled"
+#~ msgstr "Nothing scheduled"
 
 #: src/components/command-palette.tsx
 #: src/components/routes/maintenance.tsx
@@ -2257,6 +2349,10 @@ msgstr "Notifications"
 #: src/lib/alerts.ts
 msgid "Notifications may include recent container log excerpts."
 msgstr "Notifications may include recent container log excerpts."
+
+#: src/components/day-dial.tsx
+msgid "now"
+msgstr "now"
 
 #: src/components/day-dial.tsx
 msgid "Now"
@@ -2304,6 +2400,10 @@ msgstr "One-time"
 #: src/components/login/auth-form.tsx
 msgid "One-time password"
 msgstr "One-time password"
+
+#: src/components/day-dial.tsx
+msgid "ongoing"
+msgstr "ongoing"
 
 #: src/components/routes/incidents.tsx
 msgid "Open"
@@ -2566,6 +2666,14 @@ msgstr "Pressure"
 msgid "Pressure episodes, the worst first. A spike is logged when memory, disk I/O or CPU pressure stays high for two checks in a row."
 msgstr "Pressure episodes, the worst first. A spike is logged when memory, disk I/O or CPU pressure stays high for two checks in a row."
 
+#: src/components/day-dial.tsx
+msgid "Problem open"
+msgstr "Problem open"
+
+#: src/components/day-dial.tsx
+msgid "Problems"
+msgstr "Problems"
+
 #: src/components/live-panels.tsx
 msgid "Process"
 msgstr "Process"
@@ -2637,6 +2745,14 @@ msgstr "Reason"
 #: src/components/routes/network.tsx
 msgid "Reason (required)"
 msgstr "Reason (required)"
+
+#: src/components/day-dial.tsx
+msgid "reboot"
+msgstr "reboot"
+
+#: src/components/day-dial.tsx
+msgid "Rebooted"
+msgstr "Rebooted"
 
 #: src/components/routes/system/charts/network-charts.tsx
 msgid "Received"
@@ -2893,8 +3009,8 @@ msgid "Schedule quiet hours where notifications will not be sent."
 msgstr "Schedule quiet hours where notifications will not be sent."
 
 #: src/components/day-dial.tsx
-msgid "Scheduled job"
-msgstr "Scheduled job"
+#~ msgid "Scheduled job"
+#~ msgstr "Scheduled job"
 
 #: src/components/routes/maintenance.tsx
 msgid "Scheduler:"
@@ -3085,6 +3201,11 @@ msgstr "Signed in recently"
 msgid "Silence for"
 msgstr "Silence for"
 
+#: src/components/day-dial.tsx
+#: src/components/day-dial.tsx
+msgid "since"
+msgstr "since"
+
 #: src/components/routes/system/charts/network-totals.tsx
 #: src/components/routes/system/charts/network-totals.tsx
 msgid "Since data (up to 30 days)"
@@ -3102,6 +3223,10 @@ msgstr "SMTP settings"
 #: src/components/routes/network.tsx
 msgid "Some sources are stale: {0} — data may be incomplete"
 msgstr "Some sources are stale: {0} — data may be incomplete"
+
+#: src/components/day-dial.tsx
+msgid "Something was broken (serious / moderate)"
+msgstr "Something was broken (serious / moderate)"
 
 #: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/systems-table/systems-table.tsx
@@ -3320,6 +3445,14 @@ msgstr "Test notification sent"
 #: src/components/routes/maintenance.tsx
 msgid "The healer has not reported recently, so this may be out of date."
 msgstr "The healer has not reported recently, so this may be out of date."
+
+#: src/components/day-dial.tsx
+msgid "The last 24 hours"
+msgstr "The last 24 hours"
+
+#: src/components/day-dial.tsx
+msgid "The last 24 hours on a clock"
+msgstr "The last 24 hours on a clock"
 
 #: src/components/routes/live.tsx
 #~ msgid "The live monitor has not published yet."
@@ -3628,8 +3761,8 @@ msgid "Until"
 msgstr "Until"
 
 #: src/components/day-dial.tsx
-msgid "Until next"
-msgstr "Until next"
+#~ msgid "Until next"
+#~ msgstr "Until next"
 
 #. Context: System is up
 #: src/components/routes/system/info-bar.tsx
@@ -3791,6 +3924,10 @@ msgstr "Warning (%)"
 msgid "Warning thresholds"
 msgstr "Warning thresholds"
 
+#: src/components/day-dial.tsx
+msgid "warnings"
+msgstr "warnings"
+
 #: src/components/routes/web.tsx
 #~ msgid "Watching:"
 #~ msgstr "Watching:"
@@ -3810,6 +3947,10 @@ msgstr "Weekly report"
 #: src/components/routes/maintenance.tsx
 msgid "What"
 msgstr "What"
+
+#: src/components/day-dial.tsx
+msgid "What happened"
+msgstr "What happened"
 
 #: src/components/routes/maintenance.tsx
 msgid "What happens to it"
