@@ -34,7 +34,9 @@ enum values, or non-JSON fields.
   updates) now; a numeric `MaintenanceLevel` on `Stats` (history + chart) and a binary alert later.
 - **Ohmz skin.** Token remap in `internal/site/src/index.css` (Tailwind v4 `:root` / `.dark`): the
   Ohmz warm ramp + the single amber accent, plus the chart series and the brand mark. Same approach
-  as the Open WebUI Ohmz `custom.css`.
+  as the Open WebUI Ohmz `custom.css`. Since 2026-11-07 this is the "bezel" skin (warm black, orange
+  accent, cream highlights) with a 24-hour "last day" dial on the home screen — see
+  `docs/OHMZ-UI.md` for what it shows and how it works.
 
 ## Phases
 
@@ -68,6 +70,9 @@ collector can read the published state. `maintenance-web` is retired only at the
 - **Phase 3** — read surfaces **Alerts** (the engine's delivery log), **Incidents** (the ledger) and
   **Reports** (grade/score); and the **acknowledge bridge** (UI → hub → agent → signed request in the
   engine's inbox → runner applies it). Done.
+- **Bezel UI** — the Daybezel-style skin across every page and the home screen's 24-hour dial
+  (problems, auto-fixes, reboots, load spikes, CPU per hour, healthy streak). Done; see
+  `docs/OHMZ-UI.md`.
 - **Deploy** — `supplemental/systemd/` runs the built hub and agent as services; the agent runs as
   root to read the published state and write the inbox.
 
