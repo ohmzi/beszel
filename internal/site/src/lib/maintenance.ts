@@ -54,6 +54,10 @@ export const DOT: Record<string, string> = {
 	failed: "bg-red-500",
 	refused: "bg-muted-foreground",
 	closed: "bg-muted-foreground",
+	failing: "bg-red-500",
+	"gave-up": "bg-red-600",
+	held: "bg-yellow-500",
+	paused: "bg-yellow-500",
 }
 
 export const dotFor = (s?: string) => DOT[s ?? ""] ?? "bg-muted-foreground/50"

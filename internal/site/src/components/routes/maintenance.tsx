@@ -2,12 +2,29 @@ import { Trans } from "@lingui/react/macro"
 import { memo } from "react"
 import { FooterRepoLink } from "@/components/footer-repo-link"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { bytes, dotFor, useMaintenanceFile, when } from "@/lib/maintenance"
+import { bytes, dotFor, dur, useMaintenanceFile, when } from "@/lib/maintenance"
 
 type Action = { ts?: number; task?: string; action?: string; target?: string; bytes?: number; outcome?: string }
 type Step = { task?: string; title?: string; class?: string; mode?: string; state?: string }
 type Cadence = { name?: string; cadence?: string; window?: string; counts?: Record<string, number>; steps?: Step[] }
 type Journal = { ts?: number; title?: string; detail?: string }
+type AutofixService = {
+	name?: string
+	state?: string
+	down_s?: number
+	detail?: string
+	last_action?: string
+	attempts_1h?: number
+	hold?: { reason?: string; since?: number; by?: string } | null
+}
+type AutofixEvent = { t?: number; service?: string; causes?: string[]; actions?: string[]; ok?: boolean }
+type Autofix = {
+	generated_at?: number
+	paused?: boolean
+	max_attempts_per_hour?: number
+	services?: AutofixService[]
+	events?: AutofixEvent[]
+}
 type Job = {
 	job?: string
 	title?: string
@@ -46,7 +63,100 @@ const H2 = ({ children }: { children: React.ReactNode }) => (
 	<h2 className="text-lg font-semibold mt-8 mb-2">{children}</h2>
 )
 
+const AUTOFIX_STALE_S = 300
+
+const autofixDetail = (s: AutofixService) => {
+	if (s.hold) return `Held since ${when(s.hold.since)}: ${s.hold.reason ?? "no reason given"}`
+	if (s.down_s) return `Down ${dur(s.down_s)}: ${s.detail ?? ""}`
+	return s.last_action ? `Last fix: ${s.last_action}` : ""
+}
+
+const AutofixSection = ({ data }: { data: Autofix | null }) => {
+	if (!data) {
+		return (
+			<div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-muted-foreground text-sm">
+				<Trans>Waiting for the first data</Trans>
+			</div>
+		)
+	}
+	const stale = Date.now() / 1000 - (data.generated_at ?? 0) > AUTOFIX_STALE_S
+	const events = data.events ?? []
+	return (
+		<>
+			{stale ? (
+				<p className="text-sm text-red-500 mb-2">
+					<Trans>The healer has not reported recently, so this may be out of date.</Trans>
+				</p>
+			) : null}
+			{data.paused ? (
+				<p className="text-sm text-yellow-500 mb-2">
+					<Trans>Auto-fix is paused for every service.</Trans>
+				</p>
+			) : null}
+			<Table stack>
+				<TableHeader className="bg-table-header">
+					<TableRow>
+						<TableHead className="w-24">
+							<Trans>State</Trans>
+						</TableHead>
+						<TableHead className="w-48">
+							<Trans>Service</Trans>
+						</TableHead>
+						<TableHead>
+							<Trans>Detail</Trans>
+						</TableHead>
+						<TableHead className="w-28 text-right">
+							<Trans>Fixes · 1h</Trans>
+						</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
+					{(data.services ?? []).map((s, i) => (
+						<TableRow key={s.name ?? i}>
+							<TableCell>
+								<span className="flex items-center gap-1.5">
+									<span className={`block size-2 rounded-full ${dotFor(s.state)}`} />
+									{s.state ?? ""}
+								</span>
+							</TableCell>
+							<TableCell className="font-medium">{s.name ?? ""}</TableCell>
+							<TableCell className="text-sm text-muted-foreground">{autofixDetail(s)}</TableCell>
+							<TableCell className="text-right tabular-nums text-muted-foreground">
+								{s.attempts_1h ?? 0} / {data.max_attempts_per_hour ?? 0}
+							</TableCell>
+						</TableRow>
+					))}
+				</TableBody>
+			</Table>
+			<h3 className="text-sm font-semibold mt-4 mb-2">
+				<Trans>Recent auto-fixes</Trans>
+			</h3>
+			{events.length ? (
+				<ul className="rounded-lg border border-border bg-card p-4 text-sm space-y-2">
+					{events.map((e, i) => (
+						<li key={`${e.t ?? 0}-${i}`} className="flex items-start gap-2">
+							<span className={`block size-2 mt-1.5 shrink-0 rounded-full ${dotFor(e.ok ? "ok" : "failed")}`} />
+							<span className="min-w-0">
+								<span className="font-medium">{e.service ?? ""}</span>{" "}
+								<span className="text-muted-foreground">{when(e.t)}</span>
+								<span className="block text-muted-foreground break-words">
+									{(e.actions ?? []).join("; ")} ({(e.causes ?? []).join("; ")})
+								</span>
+							</span>
+						</li>
+					))}
+				</ul>
+			) : (
+				<div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-muted-foreground text-sm">
+					<Trans>No auto-fixes recorded.</Trans>
+				</div>
+			)}
+		</>
+	)
+}
+
 export default memo(() => {
+	const autofix = useMaintenanceFile<Autofix>("autofix.json")
 	const actions = useMaintenanceFile<{ recent?: Action[]; totals?: Record<string, number>; journal?: Journal[] }>(
 		"actions.json"
 	)
@@ -135,6 +245,11 @@ export default memo(() => {
 					))}
 				</div>
 			) : null}
+
+			<H2>
+				<Trans>Auto-fix</Trans>
+			</H2>
+			<AutofixSection data={autofix} />
 
 			<H2>
 				<Trans>Recent actions</Trans>
