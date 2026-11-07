@@ -57,13 +57,17 @@ WIDGETS = {
                  "CPU, GPU and RAM utilisation: now, 1 h / 24 h / 7 d averages and a 7-day hourly history.", (3, 3), 60),
     "ops-net": ("Ops Network", "net",
                 "Network Watch: connections per direction (24 h), the top internet talkers, and the open flags that need a look.", (3, 3), 30),
+    "ops-safety": ("Ops Safety", "safety",
+                   "Auto-fix and security at a glance: services down or held, the last fix, and the worst security finding.", (3, 2), 30),
 }
 STATUS_STEMS = ["ops-overview", "ops-disk", "ops-jobs", "ops-guard", "ops-reclaim", "ops-net"]  # fed by status.json (homelab_maint.payloads)
+SAFETY_STEMS = ["ops-safety"]                                                              # fed by crash-guard's public files (payloads.safety)
 METRIC_STEMS = ["ops-thermals", "ops-load"]                                                # fed by the metrics ring (payloads_metrics)
 STATUS_CASES = ["ok", "warn", "crit", "stale", "stress", "no_tasks", "checks_only", "paused", "no_status_file"]
 METRIC_CASES = ["full_ring", "partial_ring", "stale", "all_none", "no_gpu", "hot", "no_ring_file"]
-WORST = {s: "stress" for s in STATUS_STEMS} | {s: "hot" for s in METRIC_STEMS}             # the fixture with the tallest content
-DEFAULT_FIXTURE = {s: "ok" for s in STATUS_STEMS} | {s: "full_ring" for s in METRIC_STEMS}
+SAFETY_CASES = ["ok", "attention", "held", "crit", "stale", "no_data"]
+WORST = {s: "stress" for s in STATUS_STEMS} | {s: "hot" for s in METRIC_STEMS} | {s: "crit" for s in SAFETY_STEMS}             # the fixture with the tallest content
+DEFAULT_FIXTURE = {s: "ok" for s in STATUS_STEMS} | {s: "full_ring" for s in METRIC_STEMS} | {s: "ok" for s in SAFETY_STEMS}
 SCENARIOS = ["ok", "http-error", "network-error", "empty", "null"]
 PAUSED_STEMS = ["ops-overview", "ops-jobs"]                                                  # the two templates with a "paused" badge
 
@@ -108,6 +112,37 @@ def pinned_tz(tz: str = TZ):
         time.tzset()
 
 
+def cases_of(stem: str) -> list[str]:
+    return STATUS_CASES if stem in STATUS_STEMS else SAFETY_CASES if stem in SAFETY_STEMS else METRIC_CASES
+
+
+def safety_docs(now: float) -> dict[str, tuple[dict | None, dict | None]]:
+    """(autofix.json, security.json) for each ops-safety case, with made-up service names."""
+    def svc(name, state="ok"):
+        return {"name": name, "state": state, "down_s": 0 if state == "ok" else 600, "detail": "", "attempts_1h": 0 if state == "ok" else 1,
+                "last_action": "", "hold": {"reason": "maintenance"} if state == "held" else None}
+
+    def af(states, gen=now - 60, events=()):
+        return {"generated_at": gen, "paused": False, "max_attempts_per_hour": 3, "events": list(events),
+                "services": [svc(f"app-{i}", st) for i, st in enumerate(states)]}
+
+    def sec(crit=0, warn=0, gen=now - 3600):
+        findings = [{"severity": "crit", "check": "refuses", "title": "Example app answers with no login", "detail": ""}] * crit
+        findings += [{"severity": "warn", "check": "routes", "title": "example.test should sit behind Access", "detail": ""}] * warn
+        return {"generated_at": gen, "level": "crit" if crit else "warn" if warn else "ok",
+                "counts": {"crit": crit, "warn": warn, "info": 0, "ok": 0}, "findings": findings}
+
+    fixed = [{"t": now - 900, "service": "app-1", "actions": ["started app-1"], "causes": ["app-1 exited"], "ok": True}]
+    return {
+        "ok": (af(["ok"] * 12, events=fixed), sec()),
+        "attention": (af(["ok"] * 10 + ["failing"]), sec(warn=3)),
+        "held": (af(["ok"] * 11 + ["held"]), sec()),
+        "crit": (af(["ok"] * 9 + ["gave-up", "failing", "held", "no-probe"]), sec(crit=1, warn=4)),
+        "stale": (af(["ok"] * 12, gen=now - 3600), sec()),
+        "no_data": (None, None),
+    }
+
+
 def payload_cases() -> dict[str, dict[str, dict]]:
     """{widget stem: {case name: payload}}: exactly what the ops service would answer in each situation."""
     import make_sample_status as ms
@@ -134,6 +169,9 @@ def payload_cases() -> dict[str, dict[str, dict]]:
                 cases[stem][case] = pm.build(WIDGETS[stem][1], RING_NOW, exp)
         for stem in METRIC_STEMS:
             cases[stem]["no_ring_file"] = pm.build(WIDGETS[stem][1], RING_NOW, {})
+        for case, (af, sec) in safety_docs(ms.NOW).items():
+            for stem in SAFETY_STEMS:
+                cases[stem][case] = payloads.safety(af, sec, ms.NOW)
     return cases
 
 
@@ -372,7 +410,7 @@ def harness_jobs(shots: Path | None = None, schemes=("dark", "light"), sizes=("3
     jobs = []
     for stem in WIDGETS:
         d = str(HERE / f"{stem}.json")
-        cases = STATUS_CASES if stem in STATUS_STEMS else METRIC_CASES
+        cases = cases_of(stem)
         for case in cases:
             jobs.append({"id": f"{stem}/{case}/ok", "definition": d, "fixtures": {"state": str(fixture_path(stem, case))}, "text": True})
         for sc in SCENARIOS[1:]:

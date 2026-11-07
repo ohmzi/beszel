@@ -1,0 +1,1 @@
+{"head":"crit","c":"red","stale":false,"ago":"60m","af_watch":13,"af_bad":4,"af_held":1,"af_names":"app-9, app-10, app-11 +1","af_line":"4 of 13 not ok: app-9, app-10, app-11 +1; 1 held","af_c":"red","paused":false,"sec_crit":1,"sec_warn":4,"sec_line":"1 crit, 4 warn","sec_c":"red","worst":"Example app answers with no login","worst_c":"red"}

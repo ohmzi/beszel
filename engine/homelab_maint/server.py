@@ -89,7 +89,7 @@ def render(route: str, source: StatusSource) -> bytes:
         return _encode(payloads.error_payload(f"payload failure: {type(exc).__name__}"))
 
 
-EXTRA_ROUTES = (*payloads_metrics.ROUTES, "metrics", "heartbeat")   # answered from the ring / probe state, not from status.json
+EXTRA_ROUTES = (*payloads_metrics.ROUTES, "metrics", "heartbeat", "safety")   # answered from the ring, probe state or public files, not status.json
 
 
 def render_extra(route: str, source: StatusSource) -> bytes:
@@ -100,6 +100,8 @@ def render_extra(route: str, source: StatusSource) -> bytes:
             body = payloads_metrics.build(route, now)                  # never raises: trouble is an in-band error + stale
         elif route == "metrics":
             body = payloads_metrics.load_export(now) or payloads.error_payload("no metrics yet")
+        elif route == "safety":
+            body = payloads.safety_route(now)                          # crash-guard's autofix.json and security.json
         else:
             from .tasks import monitors                                  # lazy: the widgets do not need the probe engine
             body = monitors.heartbeat_payload(now)

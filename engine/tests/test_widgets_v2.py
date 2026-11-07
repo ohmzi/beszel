@@ -34,7 +34,7 @@ def LD(name: str) -> str:
 
 
 BANNER = '{status.state?.ok===false&&<Text fz={11} c="' + LD("red") + '" lineClamp={2}>{"ops service: "+(status.state.error||"no response")}</Text>}'
-ROUTES = set(payloads.ROUTES) | set(pm.ROUTES)
+ROUTES = set(payloads.ROUTES) | set(pm.ROUTES) | {"safety"}     # safety is served from public files, not status.json
 
 
 def load(stem: str) -> dict:
@@ -92,8 +92,8 @@ def test_metadata_matches_the_spec_geometry_and_refresh():
     """docs/HOMARR_V2_WIDGETS.md 6.3 / 6.5: 3x2 tracks for the overview, 3x3 for the rest; 30 s status, 60 s metrics."""
     assert {s: m[3] for s, m in bv.WIDGETS.items()} == {"ops-overview": (3, 2), "ops-disk": (3, 3), "ops-jobs": (3, 3), "ops-guard": (3, 3),
                                                        "ops-reclaim": (3, 3), "ops-net": (3, 3), "ops-thermals": (3, 3),
-                                                       "ops-load": (3, 3)}
-    assert {s: m[4] for s, m in bv.WIDGETS.items()} == {**{s: 30 for s in bv.STATUS_STEMS}, "ops-thermals": 60, "ops-load": 60}
+                                                       "ops-load": (3, 3), "ops-safety": (3, 2)}
+    assert {s: m[4] for s, m in bv.WIDGETS.items()} == {**{s: 30 for s in bv.STATUS_STEMS}, "ops-safety": 30, "ops-thermals": 60, "ops-load": 60}
 
 
 def test_footprints_agree_with_the_installer_when_it_publishes_them():
@@ -135,6 +135,8 @@ def test_every_method_call_has_a_guarded_receiver(stem):
 @pytest.mark.parametrize("stem", STEMS)
 def test_mapped_elements_use_index_keys_never_server_truncated_names(stem):
     t = tpl(stem)
+    if ".map(" not in t:
+        pytest.skip("this template draws no list")
     assert not re.findall(r"key=\{(?![ij]\})", t) and "key={" in t
     assert not re.search(r"\.map\((?:\w+)=>", t), "a .map callback without the index parameter"
     assert len(re.findall(r"\.map\(\(\w+,\w+\)=>", t)) >= 1
@@ -192,10 +194,10 @@ def test_template_reads_only_payload_keys_that_exist(stem, cases):
 # =========================================================================== fixtures
 def test_fixtures_are_what_the_payload_builders_produce(cases):
     for stem, per_case in cases.items():
-        assert set(per_case) == set(bv.STATUS_CASES if stem in bv.STATUS_STEMS else bv.METRIC_CASES)
+        assert set(per_case) == set(bv.cases_of(stem))
         for case, payload in per_case.items():
             assert bv.fixture_path(stem, case).read_text() == bv.fixture_text(payload), f"fixtures/{stem}/{case}.json is stale: run widgets/build_v2.py"
-    assert len(list(bv.FIXTURES.glob("*/*.json"))) == 6 * 9 + 2 * 7                  # no orphan fixture files
+    assert len(list(bv.FIXTURES.glob("*/*.json"))) == 6 * 9 + 2 * 7 + len(bv.SAFETY_CASES)   # no orphan fixture files
 
 
 def test_fixtures_cover_ok_warn_crit_stale_all_none_and_a_partial_ring(cases):
@@ -209,7 +211,7 @@ def test_fixtures_cover_ok_warn_crit_stale_all_none_and_a_partial_ring(cases):
 
 def test_fixture_sizes_respect_the_service_budgets(cases):
     for stem, per_case in cases.items():
-        limit = 4096 if stem in bv.STATUS_STEMS else 14_000
+        limit = 14_000 if stem in bv.METRIC_STEMS else 4096
         for case in per_case:
             assert 0 < bv.fixture_path(stem, case).stat().st_size < limit, (stem, case)
 
@@ -221,6 +223,8 @@ LIST_FIELD = re.compile(r"\((data\.state|g|x)\.(\w+)\|\|\[\]\)")
 def test_every_list_a_template_maps_over_is_a_list_in_every_payload_case(stem, cases):
     """The templates guard against a MISSING list with `(x||[]).map(` but trust its type (a truthy non-array would throw 'Calling method map' and turn
     the tile red). The contract therefore lives at the producer: every payload case carries each mapped field as a list, or leaves it out / null."""
+    if ".map(" not in tpl(stem):
+        pytest.skip("this template draws no list")
     fields = {(root, key) for root, key in LIST_FIELD.findall(tpl(stem))}
     assert fields and {k for r, k in fields if r == "data.state"}, stem
     for case, p in cases[stem].items():
@@ -243,9 +247,9 @@ def test_metrics_fixtures_carry_pixel_geometry(cases):
 
 def test_harness_job_matrix_shape():
     plain = bv.harness_jobs()
-    assert len(plain) == 6 * (9 + 4) + 2 * (7 + 4) and len({j["id"] for j in plain}) == len(plain)
+    assert len(plain) == 6 * (9 + 4) + 2 * (7 + 4) + len(bv.SAFETY_STEMS) * (len(bv.SAFETY_CASES) + 4) and len({j["id"] for j in plain}) == len(plain)
     shots = [j for j in bv.harness_jobs(Path("/x")) if "shot" in j]
-    assert len(shots) == 8 * (3 * 2 + 2) + 2 * 2 and {j["scheme"] for j in shots} == {"dark", "light"} and all(j["noDom"] for j in shots)    # + the paused badge, 2 widgets x 2 schemes
+    assert len(shots) == len(bv.WIDGETS) * (3 * 2 + 2) + 2 * 2 and {j["scheme"] for j in shots} == {"dark", "light"} and all(j["noDom"] for j in shots)    # + the paused badge, 2 widgets x 2 schemes
     assert {j["id"] for j in shots if "/paused/" in j["id"]} == {f"{s}/paused/{w}x{h}/{sc}" for s in bv.PAUSED_STEMS for (w, h) in [bv.WIDGETS[s][3]] for sc in ("dark", "light")}
 
 

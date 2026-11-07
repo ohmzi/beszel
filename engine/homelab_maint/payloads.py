@@ -546,6 +546,114 @@ def net(status: dict, now: float | None = None) -> dict:
 
 
 # --------------------------------------------------------------------------- dispatch / raw status
+
+# --------------------------------------------------------------------------- safety (ops-safety)
+# Fed by two files other tools publish next to the engine's own: crash-guard-heal writes public/autofix.json every
+# minute and crash-guard-security writes public/security.json every 6 hours. Not from status.json, so not in ROUTES.
+SAFETY_TEXT = 120                                   # longest line of text the tile shows
+SAFETY_NAMES = 3                                    # services named before "+N"
+AUTOFIX_STALE_S = 15 * 60
+SECURITY_STALE_S = 12 * 3600
+_URGENT = {"gave-up": 0, "failing": 1, "held": 2, "no-probe": 3}   # service states, most urgent first; anything else is fine
+_SECRET = re.compile(r"(?i)\b(password|passwd|pwd|token|secret|api[_-]?key|apikey|key)(\s*[=:]\s*)\S+")
+
+
+def _secret_free(s: Any, n: int) -> str:
+    """Single-line text with anything shaped like `password=...` or `token: ...` replaced, then cut to n characters."""
+    return _t(_SECRET.sub(lambda m: f"{m.group(1)}{m.group(2)}[redacted]", _clean("" if s is None else str(s))), n)
+
+
+def _doc_age(doc: Any, now: float) -> float | None:
+    """Seconds since a published document was written, or None when it is not a usable document."""
+    if not isinstance(doc, dict):
+        return None
+    gen = doc.get("generated_at")
+    if isinstance(gen, bool) or not isinstance(gen, (int, float)) or gen <= 0:
+        return None
+    return max(0.0, now - float(gen))
+
+
+def _autofix_part(doc: dict | None, stale: bool, now: float) -> dict:
+    if doc is None:
+        return {"af_watch": 0, "af_bad": 0, "af_held": 0, "af_names": "", "af_line": "no data", "af_c": "gray",
+                "af_gaveup": False, "paused": False}
+    services = [x for x in doc.get("services") or [] if isinstance(x, dict)]
+    bad = sorted((x for x in services if x.get("state") in _URGENT), key=lambda x: _URGENT[x.get("state")])
+    held = sum(1 for x in services if x.get("state") == "held")
+    names = ", ".join(_t(x.get("name"), 40) for x in bad[:SAFETY_NAMES]) + (f" +{len(bad) - SAFETY_NAMES}" if len(bad) > SAFETY_NAMES else "")
+    line = f"all {len(services)} ok" if not bad else f"{len(bad)} of {len(services)} not ok: {names}"
+    if held:
+        line += f"; {held} held"
+    events = [e for e in doc.get("events") or [] if isinstance(e, dict) and isinstance(e.get("t"), (int, float))]
+    if events:
+        last = max(events, key=lambda e: e["t"])
+        line += f"; last fix {_age_txt(now - last['t'])} ago on {_t(last.get('service'), 40)}" + ("" if last.get("ok") else " (failed)")
+    gaveup = any(x.get("state") == "gave-up" for x in services)
+    paused = bool(doc.get("paused"))
+    colour = "gray" if stale else "red" if gaveup else "yellow" if bad else "orange" if paused else "teal"
+    return {"af_watch": len(services), "af_bad": len(bad), "af_held": held, "af_names": _t(names, 160),
+            "af_line": _t(line, SAFETY_TEXT), "af_c": colour, "af_gaveup": gaveup, "paused": paused}
+
+
+def _security_part(doc: dict | None, stale: bool) -> dict:
+    if doc is None:
+        return {"sec_crit": 0, "sec_warn": 0, "sec_line": "no data", "sec_c": "gray", "worst": "no data", "worst_c": "gray"}
+    findings = [f for f in doc.get("findings") or [] if isinstance(f, dict)]
+    counts = doc.get("counts") if isinstance(doc.get("counts"), dict) else {}
+
+    def count(sev: str) -> int:
+        v = counts.get(sev)
+        return v if isinstance(v, int) and not isinstance(v, bool) else sum(1 for f in findings if f.get("severity") == sev)
+
+    crit, warn = count("crit"), count("warn")
+    worst = min(findings, key=lambda f: RANK.get("ok", 0) - RANK.get(f.get("severity"), 0), default=None)
+    colour = "gray" if stale else "red" if crit else "yellow" if warn else "teal"
+    return {"sec_crit": crit, "sec_warn": warn, "sec_line": f"{crit} crit, {warn} warn", "sec_c": colour,
+            "worst": _secret_free(worst.get("title"), SAFETY_TEXT) if worst else "no findings",
+            "worst_c": {"crit": "red", "warn": "yellow"}.get((worst or {}).get("severity"), "gray")}
+
+
+def safety(autofix: Any, security: Any, now: float | None = None) -> dict:
+    """One tile: is anything down or held, and what does the security check say. Never claims health it did not see:
+    a missing or stale file makes the tile stale, and only a real problem outranks that."""
+    now = time.time() if now is None else float(now)
+    af_age, sec_age = _doc_age(autofix, now), _doc_age(security, now)
+    af_doc = autofix if af_age is not None else None
+    sec_doc = security if sec_age is not None else None
+    af_stale = af_doc is None or af_age > AUTOFIX_STALE_S
+    sec_stale = sec_doc is None or sec_age > SECURITY_STALE_S
+    out = {**_autofix_part(af_doc, af_doc is not None and af_stale, now), **_security_part(sec_doc, sec_doc is not None and sec_stale)}
+    missing = af_doc is None or sec_doc is None
+    stale = af_stale or sec_stale
+    gave_up = out.pop("af_gaveup")
+    if out["sec_crit"] or gave_up:
+        head, colour = "crit", "red"
+    elif out["af_bad"] or out["sec_warn"]:
+        head, colour = "attention", "yellow"
+    elif missing:
+        head, colour = "no data", "gray"
+    elif stale:
+        head, colour = "stale", "gray"
+    elif out["paused"]:
+        head, colour = "paused", "orange"
+    else:
+        head, colour = "all clear", "teal"
+    ago = "never" if missing else _age_txt(max(af_age, sec_age))
+    return {"head": head, "c": colour, "stale": stale, "ago": ago, **out}
+
+
+def safety_route(now: float | None = None, public_dir: Path | None = None) -> dict:
+    """The ops-safety payload from the public directory. A file that is missing or not JSON counts as no data."""
+    d = Path(public_dir) if public_dir is not None else STATE_DIR / "public"
+
+    def load(name: str) -> Any:
+        try:
+            return json.loads((d / name).read_text())
+        except (OSError, ValueError):
+            return None
+
+    return safety(load("autofix.json"), load("security.json"), now)
+
 ROUTES = {"overview": overview, "disk": disk, "jobs": jobs, "guard": guard, "reclaim": reclaim, "net": net}
 
 

@@ -1,0 +1,1 @@
+{"head":"attention","c":"yellow","stale":false,"ago":"60m","af_watch":11,"af_bad":1,"af_held":0,"af_names":"app-10","af_line":"1 of 11 not ok: app-10","af_c":"yellow","paused":false,"sec_crit":0,"sec_warn":3,"sec_line":"0 crit, 3 warn","sec_c":"yellow","worst":"example.test should sit behind Access","worst_c":"yellow"}

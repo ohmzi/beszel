@@ -529,3 +529,169 @@ def test_payload_fields_avoid_names_the_v2_runtime_drops():
     for state in ms.STATES:
         for route in ROUTES:
             assert not bad & set(keys(payloads.build(route, ms.build(state), NOW))), (state, route)
+
+
+# =========================================================================== safety (ops-safety: public/autofix.json + public/security.json)
+def svc(name, state="ok", down_s=0, attempts=0, hold=None, detail="restart attempted"):
+    return {"name": name, "state": state, "down_s": down_s, "detail": detail, "attempts_1h": attempts,
+            "last_action": "restart", "hold": hold}
+
+
+def autofix_doc(services=None, events=None, paused=False, gen=None):
+    return {"generated_at": NOW - 120 if gen is None else gen, "paused": paused, "max_attempts_per_hour": 3,
+            "services": [svc("a"), svc("b"), svc("c")] if services is None else services, "events": events or []}
+
+
+def finding(title, severity="warn", detail="see the report"):
+    return {"severity": severity, "check": "ssh", "title": title, "detail": detail}
+
+
+def security_doc(findings=None, counts=None, gen=None):
+    counts = counts or {"crit": 0, "warn": 0, "info": 0, "ok": 0}
+    return {"generated_at": NOW - 120 if gen is None else gen, "level": "ok", "counts": counts, "findings": findings or []}
+
+
+def test_safety_healthy_is_all_clear_and_says_how_much_it_watches():
+    p = payloads.safety(autofix_doc(), security_doc(counts={"crit": 0, "warn": 0, "info": 2, "ok": 9}), NOW)
+    assert p["head"] == "all clear" and p["c"] == "teal" and p["stale"] is False and p["ago"] == "2m"
+    assert p["af_watch"] == 3 and p["af_bad"] == 0 and p["af_held"] == 0 and p["af_names"] == ""
+    assert p["af_line"] == "all 3 ok" and p["af_c"] == "teal"
+    assert p["sec_line"] == "0 crit, 0 warn" and p["sec_c"] == "teal" and p["sec_crit"] == 0 and p["sec_warn"] == 0
+    assert p["worst"] == "no findings" and p["worst_c"] == "gray" and p["paused"] is False
+
+
+def test_safety_one_failing_service_is_named_and_turns_the_line_yellow():
+    services = [svc("a"), svc("ollama", "failing", down_s=300, attempts=2), svc("c")]
+    p = payloads.safety(autofix_doc(services=services), security_doc(), NOW)
+    assert p["af_watch"] == 3 and p["af_bad"] == 1 and p["af_names"] == "ollama"
+    assert p["af_line"] == "1 of 3 not ok: ollama" and p["af_c"] == "yellow"
+    assert p["head"] == "attention" and p["c"] == "yellow" and p["stale"] is False
+
+
+def test_safety_held_service_is_counted_and_named():
+    services = [svc("a"), svc("comfyui", "held", down_s=900, hold="needs a human")]
+    p = payloads.safety(autofix_doc(services=services), security_doc(), NOW)
+    assert p["af_held"] == 1 and p["af_bad"] == 1 and p["af_names"] == "comfyui"
+    assert p["af_line"] == "1 of 2 not ok: comfyui; 1 held" and p["af_c"] == "yellow"
+
+
+def test_safety_gave_up_service_is_red_and_names_come_worst_first():
+    services = [svc("a", "failing"), svc("b", "held"), svc("c", "gave-up"), svc("d", "no-probe")]
+    p = payloads.safety(autofix_doc(services=services), security_doc(), NOW)
+    assert p["af_c"] == "red" and p["head"] == "crit" and p["c"] == "red"
+    assert p["af_names"] == "c, a, b +1"                                  # gave-up, failing, held (most urgent first); never more than three names
+
+
+def test_safety_last_fix_is_the_newest_event_and_says_when_it_failed():
+    events = [{"t": NOW - 600, "service": "comfyui", "actions": ["restart"], "causes": ["oom"], "ok": True},
+              {"t": NOW - 100, "service": "ollama", "actions": ["restart"], "causes": ["hang"], "ok": False}]
+    p = payloads.safety(autofix_doc(events=events), security_doc(), NOW)
+    assert p["af_line"] == "all 3 ok; last fix 1m ago on ollama (failed)"
+
+
+def test_safety_crit_finding_is_the_worst_even_when_listed_later():
+    findings = [finding("Backups older than a week", "warn"), finding("SSH open to the internet", "crit", detail="x")]
+    p = payloads.safety(autofix_doc(), security_doc(findings=findings, counts={"crit": 1, "warn": 1, "info": 0, "ok": 0}), NOW)
+    assert p["sec_crit"] == 1 and p["sec_warn"] == 1 and p["sec_line"] == "1 crit, 1 warn"
+    assert p["sec_c"] == "red" and p["worst"] == "SSH open to the internet" and p["worst_c"] == "red"
+    assert p["head"] == "crit" and p["c"] == "red"
+
+
+def test_safety_warn_finding_alone_is_attention_not_crit():
+    p = payloads.safety(autofix_doc(), security_doc([finding("Docker socket exposed", "warn")], {"crit": 0, "warn": 1, "info": 0, "ok": 0}), NOW)
+    assert p["head"] == "attention" and p["sec_c"] == "yellow" and p["worst_c"] == "yellow"
+
+
+def test_safety_paused_autofix_is_orange_unless_something_is_worse():
+    p = payloads.safety(autofix_doc(paused=True), security_doc(), NOW)
+    assert p["paused"] is True and p["head"] == "paused" and p["c"] == "orange"
+    q = payloads.safety(autofix_doc(paused=True, services=[svc("a", "failing")]), security_doc(), NOW)
+    assert q["head"] == "attention" and q["c"] == "yellow"
+
+
+def test_safety_missing_files_are_a_clear_no_data_state_never_an_exception():
+    p = payloads.safety(None, None, NOW)
+    assert p["head"] == "no data" and p["ago"] == "never" and p["stale"] is True and p["c"] == "gray"
+    assert p["af_line"] == "no data" and p["af_c"] == "gray" and p["af_watch"] == 0 and p["af_bad"] == 0
+    assert p["sec_line"] == "no data" and p["sec_c"] == "gray" and p["worst"] == "no data" and p["worst_c"] == "gray"
+    json.dumps(p)
+
+
+def test_safety_one_missing_file_still_shows_the_other_but_never_claims_health():
+    q = payloads.safety(None, security_doc([finding("SSH open", "crit")], {"crit": 1, "warn": 0, "info": 0, "ok": 0}), NOW)
+    assert q["stale"] is True and q["ago"] == "never" and q["head"] == "crit"
+    assert q["af_line"] == "no data" and q["sec_line"] == "1 crit, 0 warn" and q["worst"] == "SSH open"
+    r = payloads.safety(autofix_doc(), None, NOW)
+    assert r["stale"] is True and r["head"] == "no data" and r["af_line"] == "all 3 ok" and r["sec_line"] == "no data"
+
+
+@pytest.mark.parametrize("junk", [[], "text", 7, {"generated_at": "yesterday"}, {"generated_at": True}])
+def test_safety_unusable_documents_count_as_missing(junk):
+    p = payloads.safety(junk, junk, NOW)
+    assert p["head"] == "no data" and p["af_line"] == "no data" and p["sec_line"] == "no data" and p["stale"] is True
+
+
+def test_safety_autofix_is_stale_after_15_minutes_and_security_after_12_hours():
+    assert payloads.safety(autofix_doc(gen=NOW - 900), security_doc(), NOW)["stale"] is False        # exactly 15 min: still fresh
+    p = payloads.safety(autofix_doc(gen=NOW - 901), security_doc(), NOW)
+    assert p["stale"] is True and p["ago"] == "15m" and p["c"] == "gray" and p["head"] == "stale"
+    assert p["af_c"] == "gray" and p["af_line"] == "all 3 ok"                                        # the line still says what it last saw
+    assert payloads.safety(autofix_doc(), security_doc(gen=NOW - 12 * 3600), NOW)["stale"] is False
+    q = payloads.safety(autofix_doc(), security_doc(gen=NOW - 12 * 3600 - 1), NOW)
+    assert q["stale"] is True and q["ago"] == "12h" and q["sec_c"] == "gray"
+
+
+def test_safety_never_shows_a_password_key_or_token():
+    findings = [finding("Login password=hunter2 seen in the log", "crit", detail="token=abc123secretvalue")]
+    services = [svc("api", "failing", detail="api_key=zz9plural8ABCDEF")]
+    p = payloads.safety(autofix_doc(services=services), security_doc(findings, {"crit": 1, "warn": 0, "info": 0, "ok": 0}), NOW)
+    text = json.dumps(p)
+    assert "hunter2" not in text and "abc123secretvalue" not in text and "zz9plural8ABCDEF" not in text
+    assert "[redacted]" in p["worst"]
+
+
+def test_safety_payload_is_flat_small_and_bounded_under_long_text():
+    services = [svc(f"service-{i}-" + "x" * 300, "failing") for i in range(20)]
+    findings = [finding("T" * 900, "crit")]
+    p = payloads.safety(autofix_doc(services=services), security_doc(findings, {"crit": 1, "warn": 0, "info": 0, "ok": 0}), NOW)
+    assert size(p) < 4096 and len(p["worst"]) <= payloads.SAFETY_TEXT and len(p["af_names"]) < 200
+    assert all(isinstance(v, (str, int, float, bool, type(None))) for v in p.values())
+
+
+def test_safety_route_reads_the_public_directory_and_survives_junk_on_disk(tmp_path):
+    pub = tmp_path / "public"
+    pub.mkdir()
+    assert payloads.safety_route(NOW, pub)["head"] == "no data"                                    # empty directory
+    (pub / "autofix.json").write_text(json.dumps(autofix_doc(services=[svc("a", "held")])))
+    (pub / "security.json").write_text("{not json")
+    p = payloads.safety_route(NOW, pub)
+    assert p["af_held"] == 1 and p["sec_line"] == "no data" and p["stale"] is True
+    (pub / "security.json").write_text(json.dumps(security_doc()))
+    assert payloads.safety_route(NOW, pub)["sec_line"] == "0 crit, 0 warn"
+
+
+def test_safety_route_reads_the_real_public_directory_by_default(tmp_path, monkeypatch):
+    monkeypatch.setattr(payloads, "STATE_DIR", tmp_path)
+    (tmp_path / "public").mkdir()
+    (tmp_path / "public" / "autofix.json").write_text(json.dumps(autofix_doc()))
+    assert payloads.safety_route(NOW)["af_line"] == "all 3 ok"
+
+
+def test_server_serves_safety_from_the_public_directory(srv, tmp_path, monkeypatch):
+    port, _f, _s = srv
+    monkeypatch.setattr(payloads, "STATE_DIR", tmp_path)
+    (tmp_path / "public").mkdir()
+    (tmp_path / "public" / "autofix.json").write_text(json.dumps(autofix_doc(services=[svc("a", "failing")])))
+    code, hdr, body = req(port, "GET", "/safety")
+    assert code == 200 and hdr["Content-Type"].startswith("application/json") and hdr["Cache-Control"] == "no-store"
+    data = json.loads(body)
+    assert data["af_names"] == "a" and "error" not in data and len(body) < 4096
+    assert req(port, "POST", "/safety")[0] == 405
+
+
+def test_server_safety_bug_becomes_error_not_a_500(srv, monkeypatch, capsys):
+    port, _f, _s = srv
+    monkeypatch.setattr(payloads, "safety_route", lambda now, public_dir=None: 1 / 0)
+    code, _h, body = req(port, "GET", "/safety")
+    assert code == 200 and json.loads(body) == {"error": "payload failure: ZeroDivisionError", "stale": True}
+    assert "safety" in capsys.readouterr().err
