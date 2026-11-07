@@ -142,7 +142,7 @@ order = 4
 patterns = [
   "dockerd", "containerd", "systemd", "sshd", "cloudflared", "tailscaled", "xorg", "xwayland",
   "gnome-shell", "networkmanager", "homarr", "uptime-kuma", "glances", "fail2ban", "smartd",
-  "libvirt", "qemu", "claude", "osrm",
+  "libvirt", "qemu", "claude", "osrm", "jobspy",
 ]
 
 [[rule]]

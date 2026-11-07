@@ -1271,7 +1271,7 @@ kind = "probe"
 severity = "warn"
 principle = "classes of service P0-P3"
 why = "One of the torrent clients behind the *arr apps. It is class P2 (useful, but nobody waits on it minute by minute), so a confirmed outage only emails the owner."
-does = "GET http://127.0.0.1:9091/transmission/web/ (redirects are not followed); expects HTTP 200-299. Every minute; 2 bad runs to go down, 2 good runs to recover. P2, warning: a confirmed outage emails (a text only if it persists). Carries the Uptime Kuma monitor 'Transmission'."
+does = "GET http://127.0.0.1:9091/transmission/web/ (redirects are not followed); expects HTTP 401, its login. Every minute; 2 bad runs to go down, 2 good runs to recover. P2, warning: a confirmed outage emails (a text only if it persists). Carries the Uptime Kuma monitor 'Transmission'."
 applies_to = ["transmission"]
 file = "probes.toml"
 target = "@probe-group.media-stack:probes[]"
@@ -1284,6 +1284,7 @@ name = "transmission"
 title = "Transmission"
 type = "http"
 target = "http://127.0.0.1:9091/transmission/web/"
+expect = { status = [401] }
 kuma = "Transmission"
 
 [[rule]]
@@ -1880,12 +1881,12 @@ kind = "probe"
 severity = "warn"
 principle = "classes of service P0-P3"
 why = "A self-hosted app of the owner (healthy container); the root page answers. It is class P2 (useful, but nobody waits on it minute by minute), so a confirmed outage only emails the owner."
-does = "GET http://127.0.0.1:8187/ (redirects are not followed); expects HTTP 200-299. Every 5 minutes; 2 bad runs to go down, 2 good runs to recover. P2, warning: a confirmed outage emails (a text only if it persists)."
+does = "GET http://127.0.0.1:8187/ (redirects are not followed); expects HTTP 401, the password gate in front of the app. Every 5 minutes; 2 bad runs to go down, 2 good runs to recover. P2, warning: a confirmed outage emails (a text only if it persists)."
 applies_to = ["saved-vault"]
 file = "probes.toml"
 target = "@probe-group.apps-2:probes[]"
 merge = "append"
-params = { name = "saved-vault", title = "Saved Vault", type = "http", target = "http://127.0.0.1:8187/" }
+params = { name = "saved-vault", title = "Saved Vault", type = "http", target = "http://127.0.0.1:8187/", expect = { status = [401] } }
 since = "2026-10-03"
 order = 9
 
