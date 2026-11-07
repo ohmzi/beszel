@@ -82,7 +82,7 @@ keep_days = 14
 
 [tasks.stuck_detector]
 enforce = false               # report-only until 14 days of samples have been reviewed
-min_samples = 6
+min_samples = 8
 min_anon_gib = 4
 growth_gib_per_hour = 0.5
 

@@ -12,7 +12,7 @@ patterns = [
   "buildkitd", "docker build", "buildctl",
   # infrastructure
   "dockerd", "containerd", "systemd", "sshd", "cloudflared", "tailscaled", "xorg", "xwayland", "gnome-shell", "networkmanager",
-  "homarr", "uptime-kuma", "glances", "fail2ban", "smartd", "libvirt", "qemu", "claude",
+  "homarr", "uptime-kuma", "glances", "fail2ban", "smartd", "libvirt", "qemu", "claude", "osrm", "jobspy",
   # data paths that must never be cleaned automatically
   "/var/snap/plexmediaserver", "/media/SandiskSSD/plex", "/usr/share/ollama", "/volume1/docker/comfyui/models",
   "/var/lib/docker/volumes", "surreal_data", "notebook_data", "/mnt/backup", "/media/Immich", "pgdata",

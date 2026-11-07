@@ -164,7 +164,7 @@ probes = [
   { name = "prowlarr", title = "Prowlarr", type = "http", target = "http://127.0.0.1:9696/ping", kuma = "Prowlarr", expect = { json = [{ path = "status", equals = "OK" }] } },
   { name = "sabnzbd", title = "SABnzbd", type = "http", target = "http://127.0.0.1:8080/", kuma = "SABnzbd", expect = { status = ["200-299", "300-399"] } },
   { name = "deluge", title = "Deluge", type = "http", target = "http://127.0.0.1:8112/", kuma = "Deluge" },
-  { name = "transmission", title = "Transmission", type = "http", target = "http://127.0.0.1:9091/transmission/web/", kuma = "Transmission" },
+  { name = "transmission", title = "Transmission", type = "http", target = "http://127.0.0.1:9091/transmission/web/", expect = { status = [401] }, kuma = "Transmission" },
   { name = "bazarr", title = "Bazarr", type = "http", target = "http://127.0.0.1:6767/", kuma = "Bazarr", expect = { status = ["200-299", 401] } },
   { name = "tautulli", title = "Tautulli", type = "http", target = "http://127.0.0.1:8181/status", kuma = "Tautulli", expect = { regex = "success" } },
   { name = "seerr", title = "Seerr", type = "http", target = "http://127.0.0.1:5056/api/v1/status", class = "P1", slo = 99.5, kuma = "Seerr", expect = { json = [{ path = "version", exists = true }] } },
@@ -183,7 +183,7 @@ slo = 99.5
 interval_s = 60
 tags = ["app"]
 probes = [
-  { name = "homarr", title = "Homarr dashboard", type = "http", method = "HEAD", target = "http://127.0.0.1:7575/" },
+  { name = "homarr", title = "Homarr dashboard", type = "http", target = "http://127.0.0.1:7575/api/health/live", expect = { json = [{ path = "status", equals = "healthy" }] } },
   { name = "uptime-kuma", title = "Uptime Kuma", type = "http", target = "http://127.0.0.1:3011/api/entry-page", expect = { json = [{ path = "type", equals = "entryPage" }] } },
   { name = "immich-public-proxy", title = "Immich public proxy", type = "http", target = "http://127.0.0.1:2284/healthcheck", expect = { regex = "ok" } },
   { name = "nextcloud", title = "Nextcloud", type = "http", target = "http://127.0.0.1:8090/status.php", expect = { json = [{ path = "installed", equals = true }, { path = "maintenance", equals = false }, { path = "needsDbUpgrade", equals = false }] } },
@@ -212,7 +212,7 @@ probes = [
   { name = "hometube", title = "HomeTube", type = "http", target = "http://127.0.0.1:8501/_stcore/health", expect = { regex = "ok" } },
   { name = "trek", title = "Trek", type = "http", target = "http://127.0.0.1:3100/api/health", expect = { json = [{ path = "status", equals = "ok" }] } },
   { name = "anchor", title = "Anchor", type = "http", target = "http://127.0.0.1:3010/" },
-  { name = "saved-vault", title = "Saved Vault", type = "http", target = "http://127.0.0.1:8187/" },
+  { name = "saved-vault", title = "Saved Vault", type = "http", target = "http://127.0.0.1:8187/", expect = { status = [401] } },
   { name = "friendarr", title = "Friendarr", type = "http", target = "http://127.0.0.1:5474/" },
   { name = "qbittorrent", title = "qBittorrent", type = "http", target = "http://127.0.0.1:8093/" },
   { name = "jackett", title = "Jackett", type = "http", target = "http://127.0.0.1:9117/", expect = { status = ["200-299", "300-399"] } },
