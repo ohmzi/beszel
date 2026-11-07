@@ -235,6 +235,26 @@ def test_items_are_at_most_twelve_and_crit_comes_first(env):
     assert all(len(i["why"]) <= 120 for i in res.items)
 
 
+def test_a_warn_finding_stays_on_the_page_and_does_not_use_the_alert_budget(env):
+    _sources(env, NOW)
+    _flow(env, "in", "203.0.113.9", "host", 32400)
+    res = _run()
+    assert res.status == "warn"
+    assert res.items and res.alert is False
+
+
+def test_a_crit_finding_still_alerts(env):
+    _sources(env, NOW)
+    _seeded_exploit(env)
+    assert _run().alert is True
+
+
+def test_a_stale_source_still_alerts_because_the_watch_has_gone_blind(env):
+    _sources(env, NOW, stale=("cloudflare",))
+    store.meta_set(env, "stale_since:cloudflare", repr(NOW - 31 * MIN))
+    assert _run().alert is True
+
+
 # ---- fail closed ----------------------------------------------------------------------------------------------------------
 
 def test_an_unreadable_store_is_an_error_not_an_exception(env, monkeypatch):

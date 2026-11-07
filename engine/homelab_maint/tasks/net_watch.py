@@ -157,8 +157,10 @@ def _verdict(ctx: Ctx, db, cfg: dict, threat: ThreatIndex) -> Result:
 
     core.write_json_atomic(core.STATE_DIR / "netwatch" / "findings.json",
                            {"generated": now, "findings": [dataclasses.asdict(f) for f in ordered]}, 0o600)
+    # Warnings come and go all day, and each new set was a new alert: 200 a week, spending the budget real outages need.
+    # They stay on the Network page. A crit finding alerts, and so does a stale source, because then the watch is blind.
     return Result(status, _summary(crit, warn, stale), metrics=_metrics(db, now, findings, stale), items=items,
-                  issue_key=issue_key, link=link)
+                  alert=bool(crit or stale), issue_key=issue_key, link=link)
 
 
 @task("net_watch", klass="C0", tier="check", title="Network watch", timeout=60, needs_root=True)
