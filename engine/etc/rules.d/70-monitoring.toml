@@ -1424,8 +1424,8 @@ title = "Homarr dashboard answers"
 kind = "probe"
 severity = "warn"
 principle = "classes of service P0-P3"
-why = "Homarr is the dashboard the household and the owner open first; it embeds the umbrella's widgets. HEAD is enough."
-does = "HEAD http://127.0.0.1:7575/ (redirects are not followed); expects HTTP 200-299. Every minute; 2 bad runs to go down, 2 good runs to recover. P1, warning: a confirmed outage emails (a text only if it persists). Availability objective 99.5 percent."
+why = "Homarr is the dashboard the household and the owner open first; it embeds the umbrella's widgets. / redirects to the login page, so the probe asks the app's health route, the same one Docker uses."
+does = "GET http://127.0.0.1:7575/api/health/live (redirects are not followed); expects HTTP 200-299 and JSON status healthy. Every minute; 2 bad runs to go down, 2 good runs to recover. P1, warning: a confirmed outage emails (a text only if it persists). Availability objective 99.5 percent."
 applies_to = ["homarr"]
 file = "probes.toml"
 target = "@probe-group.apps:probes[]"
@@ -1437,8 +1437,8 @@ order = 1
 name = "homarr"
 title = "Homarr dashboard"
 type = "http"
-method = "HEAD"
-target = "http://127.0.0.1:7575/"
+target = "http://127.0.0.1:7575/api/health/live"
+expect = { json = [{ path = "status", equals = "healthy" }] }
 
 [[rule]]
 id = "probe.uptime-kuma"
