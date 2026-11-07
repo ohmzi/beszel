@@ -369,6 +369,14 @@ msgstr ""
 msgid "Attention"
 msgstr ""
 
+#: src/components/routes/maintenance.tsx
+msgid "Auto-fix"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
+msgid "Auto-fix is paused for every service."
+msgstr ""
+
 #: src/components/copy-to-clipboard.tsx
 msgid "Automatic copy requires a secure context."
 msgstr "Az automatikus másolás biztonságos környezetet igényel."
@@ -648,6 +656,7 @@ msgstr "Grafikon szélessége"
 
 #: src/components/routes/checks.tsx
 #: src/components/routes/health.tsx
+#: src/components/routes/maintenance.tsx
 msgid "Check"
 msgstr ""
 
@@ -1058,6 +1067,7 @@ msgstr ""
 
 #: src/components/containers-table/containers-table.tsx
 #: src/components/routes/health.tsx
+#: src/components/routes/maintenance.tsx
 msgid "Detail"
 msgstr "Részlet"
 
@@ -1297,6 +1307,10 @@ msgstr "A <0>config.yml</0> fájlban nem definiált meglévő rendszerek törlé
 msgid "Exited active"
 msgstr "Aktívként kilépett"
 
+#: src/components/routes/maintenance.tsx
+msgid "Expected"
+msgstr ""
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Expired"
 msgstr "Lejárt"
@@ -1394,6 +1408,10 @@ msgstr "Ventilátorok"
 msgid "Filter..."
 msgstr "Szűrő..."
 
+#: src/components/routes/maintenance.tsx
+msgid "Finding"
+msgstr ""
+
 #: src/components/routes/settings/tokens-fingerprints.tsx
 msgid "Fingerprint"
 msgstr "Ujjlenyomat"
@@ -1404,6 +1422,10 @@ msgstr ""
 
 #: src/components/routes/network.tsx
 msgid "first"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
+msgid "Fixes · 1h"
 msgstr ""
 
 #: src/components/routes/network.tsx
@@ -1473,6 +1495,10 @@ msgstr ""
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Global"
 msgstr "Globális"
+
+#: src/components/routes/maintenance.tsx
+msgid "Got"
+msgstr ""
 
 #: src/components/routes/system.tsx
 #: src/components/routes/system/charts/load-chart.tsx
@@ -1550,6 +1576,10 @@ msgstr "Homebrew parancs"
 
 #: src/components/routes/system/charts/maintenance-chart.tsx
 msgid "homelab-maint verdict over time (0 healthy, 1 attention, 2 critical)"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
+msgid "Host"
 msgstr ""
 
 #: src/components/add-system.tsx
@@ -2044,6 +2074,10 @@ msgstr ""
 msgid "No alerts reported yet."
 msgstr ""
 
+#: src/components/routes/maintenance.tsx
+msgid "No auto-fixes recorded."
+msgstr ""
+
 #: src/components/routes/checks.tsx
 msgid "No check data yet."
 msgstr ""
@@ -2055,6 +2089,10 @@ msgstr ""
 #: src/components/routes/system/storage-pools-table.tsx
 msgid "No detail data for this pool."
 msgstr "Ehhez a tárkészlethez nem érhetők el részletes adatok."
+
+#: src/components/routes/maintenance.tsx
+msgid "No exposure found."
+msgstr ""
 
 #: src/components/routes/network.tsx
 msgid "No hard ranges."
@@ -2156,6 +2194,10 @@ msgstr "Nincs"
 
 #: src/components/routes/ack.tsx
 msgid "Not applied"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
+msgid "not in config"
 msgstr ""
 
 #: src/components/routes/checks.tsx
@@ -2560,6 +2602,10 @@ msgstr "Fogadott"
 msgid "Recent actions"
 msgstr ""
 
+#: src/components/routes/maintenance.tsx
+msgid "Recent auto-fixes"
+msgstr ""
+
 #: src/components/routes/network.tsx
 msgid "Recent requests"
 msgstr ""
@@ -2715,6 +2761,10 @@ msgid "Rotate token"
 msgstr "Tokenváltás"
 
 #: src/components/routes/maintenance.tsx
+msgid "Routes needing attention"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
 msgid "Routine"
 msgstr ""
 
@@ -2823,6 +2873,7 @@ msgid "Seconds between pings (default: 60)"
 msgstr "Pingek közötti másodpercek (alapértelmezett: 60)"
 
 #. Security update
+#: src/components/routes/maintenance.tsx
 #: src/components/routes/system/package-updates-table.tsx
 #: src/components/routes/system/package-updates-table.tsx
 msgid "Security"
@@ -2901,6 +2952,10 @@ msgid "Serial Number"
 msgstr "Sorozatszám"
 
 #: src/components/routes/maintenance.tsx
+msgid "Service"
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
 msgid "Service classes & the response ladder"
 msgstr ""
 
@@ -2947,6 +3002,7 @@ msgstr "Beállítások elmentve"
 
 #: src/components/routes/alerts.tsx
 #: src/components/routes/incidents.tsx
+#: src/components/routes/maintenance.tsx
 #: src/components/routes/network.tsx
 msgid "Severity"
 msgstr ""
@@ -3028,6 +3084,7 @@ msgstr "Kezdési idő"
 #. Context: alert state (active or resolved)
 #: src/components/alerts-history-columns.tsx
 #: src/components/routes/health.tsx
+#: src/components/routes/maintenance.tsx
 #: src/components/routes/migration.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/system/storage-pools-table.tsx
@@ -3212,6 +3269,10 @@ msgstr "Teszt heartbeat"
 msgid "Test notification sent"
 msgstr "Teszt értesítés elküldve"
 
+#: src/components/routes/maintenance.tsx
+msgid "The healer has not reported recently, so this may be out of date."
+msgstr ""
+
 #: src/components/routes/live.tsx
 #~ msgid "The live monitor has not published yet."
 #~ msgstr ""
@@ -3234,6 +3295,10 @@ msgstr ""
 
 #: src/components/routes/registry.tsx
 msgid "The rules have not been published yet."
+msgstr ""
+
+#: src/components/routes/maintenance.tsx
+msgid "The security check has not reported in over 12 hours, so this may be out of date."
 msgstr ""
 
 #: src/components/login/forgot-pass-form.tsx
@@ -3636,6 +3701,11 @@ msgstr "Látható mezők"
 #: src/components/routes/system/chart-card.tsx
 msgid "Waiting for enough records to display"
 msgstr "Elegendő rekordra várva a megjelenítéshez"
+
+#: src/components/routes/maintenance.tsx
+#: src/components/routes/maintenance.tsx
+msgid "Waiting for the first data"
+msgstr ""
 
 #: src/components/routes/settings/general.tsx
 msgid "Want to help improve our translations? Check <0>Crowdin</0> for details."
