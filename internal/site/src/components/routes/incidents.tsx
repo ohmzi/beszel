@@ -105,7 +105,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Incidents</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">
@@ -121,8 +121,8 @@ export default memo(() => {
 						["Time to resolve", dur(ledger.stats.mttr_s_30d)],
 					].map(([label, value]) => (
 						<div key={label} className="rounded-lg border border-border bg-card p-3">
-							<div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
-							<div className="text-xl font-semibold tabular-nums">{value}</div>
+							<div className="eyebrow">{label}</div>
+							<div className="text-3xl numeral">{value}</div>
 						</div>
 					))}
 				</div>
@@ -234,7 +234,7 @@ export default memo(() => {
 			)}
 			{(ledger?.recent?.length ?? 0) > 0 ? (
 				<>
-					<h2 className="text-lg font-semibold mt-8 mb-2">
+					<h2 className="eyebrow mt-10 mb-3">
 						<Trans>Resolved incidents</Trans>
 					</h2>
 					<ul className="space-y-2">

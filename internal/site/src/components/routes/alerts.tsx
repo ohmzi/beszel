@@ -68,7 +68,7 @@ export default memo(() => {
 		<>
 			<div className="flex items-baseline justify-between gap-4 mb-4">
 				<div>
-					<h1 className="text-2xl font-semibold mb-1">
+					<h1 className="page-title mb-1.5">
 						<Trans>Alerts</Trans>
 					</h1>
 					<p className="text-sm text-muted-foreground">

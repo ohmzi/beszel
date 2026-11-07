@@ -48,7 +48,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Capacity</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">
@@ -60,7 +60,7 @@ export default memo(() => {
 				{soon.slice(0, 4).map((x) => (
 					<div key={x.mount} className="rounded-lg border border-border bg-card p-3">
 						<div className="text-xs text-muted-foreground truncate">{x.mount}</div>
-						<div className="text-xl font-semibold tabular-nums">
+						<div className="text-3xl numeral">
 							{typeof x.days === "number" ? `${Math.round(x.days)} d` : "-"}
 						</div>
 						<div className="text-xs text-muted-foreground">until full · {Math.round(x.used_pct ?? 0)}% used</div>
@@ -68,10 +68,10 @@ export default memo(() => {
 				))}
 				{freed.length ? (
 					<div className="rounded-lg border border-border bg-card p-3">
-						<div className="text-xs uppercase tracking-wide text-muted-foreground">
+						<div className="eyebrow">
 							<Trans>Freed · 30 days</Trans>
 						</div>
-						<div className="text-xl font-semibold tabular-nums">{bytes(freed30)}</div>
+						<div className="text-3xl numeral">{bytes(freed30)}</div>
 						<div className="text-xs text-muted-foreground">
 							<Trans>by cleanup tasks</Trans>
 						</div>
@@ -126,7 +126,7 @@ export default memo(() => {
 
 			{freed.length ? (
 				<>
-					<h2 className="text-lg font-semibold mt-8 mb-2">
+					<h2 className="eyebrow mt-10 mb-3">
 						<Trans>Space freed per day</Trans>
 					</h2>
 					<div className="flex items-end gap-[3px] h-16" aria-hidden="true">
@@ -151,15 +151,15 @@ export default memo(() => {
 
 			{series.ram_pct?.length ? (
 				<>
-					<h2 className="text-lg font-semibold mt-8 mb-2">
+					<h2 className="eyebrow mt-10 mb-3">
 						<Trans>Memory, load & thermals — last 7 days</Trans>
 					</h2>
 					<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{rows.map(([key, label, unit]) => (
 							<div key={key} className="rounded-lg border border-border bg-card p-3">
 								<div className="flex items-baseline justify-between">
-									<span className="text-xs uppercase tracking-wide text-muted-foreground">{label}</span>
-									<span className="text-lg font-semibold tabular-nums">
+									<span className="eyebrow">{label}</span>
+									<span className="eyebrow tabular-nums">
 										{typeof cur[key] === "number" ? `${cur[key].toFixed(unit === "" ? 2 : 0)}${unit}` : "-"}
 									</span>
 								</div>

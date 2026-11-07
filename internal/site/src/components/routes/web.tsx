@@ -43,7 +43,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 	return (
 		<div className="rounded-lg border border-border bg-card px-4 py-3">
 			<div className="text-xs text-muted-foreground">{label}</div>
-			<div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+			<div className="mt-1 text-3xl numeral">{value}</div>
 		</div>
 	)
 }
@@ -63,7 +63,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Website</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">
@@ -94,7 +94,7 @@ export default memo(() => {
 						<Stat label="Last published" value={when(web.generated)} />
 					</div>
 
-					<div className="overflow-x-auto rounded-lg border border-border bg-card">
+					<div className="overflow-x-auto">
 						<Table stack>
 							<TableHeader className="sticky top-0 z-10 bg-table-header">
 								<TableRow>

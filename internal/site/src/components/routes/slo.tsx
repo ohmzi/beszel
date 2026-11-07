@@ -25,7 +25,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Service levels</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">
@@ -48,7 +48,7 @@ export default memo(() => {
 									<span className="ms-auto text-xs text-muted-foreground">{o.class ?? ""}</span>
 								</div>
 								<div className="flex items-baseline gap-2">
-									<span className="text-2xl font-semibold tabular-nums">{pct(o.availability_pct, 2)}</span>
+									<span className="text-3xl numeral">{pct(o.availability_pct, 2)}</span>
 									<span className="text-xs text-muted-foreground">
 										target {pct(o.target_pct, o.target_pct && o.target_pct % 1 ? 1 : 0)}
 									</span>

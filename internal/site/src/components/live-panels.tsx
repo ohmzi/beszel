@@ -95,7 +95,7 @@ export const LivePanels = memo(() => {
 
 			<div className="grid gap-4 md:grid-cols-2 mb-6">
 				<div>
-					<h2 className="text-lg font-semibold mb-2">
+					<h2 className="eyebrow mb-2">
 						<Trans>Busiest by CPU</Trans>
 					</h2>
 					<ul className="text-sm">
@@ -109,7 +109,7 @@ export const LivePanels = memo(() => {
 					</ul>
 				</div>
 				<div>
-					<h2 className="text-lg font-semibold mb-2">
+					<h2 className="eyebrow mb-2">
 						<Trans>Largest by memory</Trans>
 					</h2>
 					<ul className="text-sm">
@@ -126,7 +126,7 @@ export const LivePanels = memo(() => {
 
 			{(d.services?.length ?? 0) > 0 ? (
 				<>
-					<h2 className="text-lg font-semibold mb-2">
+					<h2 className="eyebrow mb-2">
 						<Trans>Services</Trans>
 					</h2>
 					<div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3 mb-6 text-sm">
@@ -143,11 +143,11 @@ export const LivePanels = memo(() => {
 
 			{(d.io_top?.readers?.length ?? 0) > 0 ? (
 				<>
-					<h2 className="text-lg font-semibold mb-2">
+					<h2 className="eyebrow mb-2">
 						<Trans>Disk activity</Trans>
 					</h2>
 					<ul className="text-sm mb-6">
-						<li className="flex items-center gap-2 py-1 border-t border-border/40 text-xs uppercase tracking-wide text-muted-foreground">
+						<li className="flex items-center gap-2 py-1 border-t border-border/40 eyebrow">
 							<span className="flex-1">
 								<Trans>Process</Trans>
 							</span>

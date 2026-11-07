@@ -5,66 +5,94 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant safari (@supports (hanging-punctuation: first) and (-webkit-appearance: none));
 
-/* Ohmz skin: the warm ramp + single amber accent (ohms.ai brand). Warm neutrals, not pure #fff/#000
-   — a pure-white card on warm grey is the tell that a theme is bolted on. Amber is the one accent:
-   primary buttons, focus ring, active states. Status colours (the green ramp) stay status. */
+/* Ohmz skin, "bezel" pass: a warm near-black night with one glowing orange accent and cream
+   highlights, after the Daybezel clock app. Warm neutrals only — no pure #fff/#000. Orange is the
+   one accent (primary, focus, active, "now"); cream marks scheduled things; status stays the
+   green/yellow/red ramp. The light theme is the same palette by day: parchment and burnt orange. */
 :root {
-	--background: #faf9f7;
-	--foreground: #1a1917;
-	--card: #fffdfb;
-	--card-foreground: #1a1917;
-	--popover: #fffdfb;
-	--popover-foreground: #1a1917;
-	--primary: #a8631d;
-	--primary-foreground: #fffdfb;
-	--secondary: #f0edea;
-	--secondary-foreground: #1a1917;
-	--muted: #f0edea;
-	--muted-foreground: #6b665f;
-	--accent: #f0ece7;
-	--accent-foreground: #1a1917;
+	--background: #f5f0e8;
+	--foreground: #1c1712;
+	--card: #fffaf2;
+	--card-foreground: #1c1712;
+	--popover: #fffaf2;
+	--popover-foreground: #1c1712;
+	--primary: #d9661a;
+	--primary-foreground: #fffaf2;
+	--secondary: #ece4d8;
+	--secondary-foreground: #1c1712;
+	--muted: #ece4d8;
+	--muted-foreground: #6e6457;
+	--accent: #efe6da;
+	--accent-foreground: #1c1712;
 	--destructive: #c2402f;
-	--destructive-foreground: #fffdfb;
-	--border: #e6e1da;
-	--input: #ddd7d0;
-	--ring: #a8631d;
-	--radius: 0.8rem;
-	--chart-1: #b8721e;
+	--destructive-foreground: #fffaf2;
+	--border: #e3d9cb;
+	--input: #dacfbf;
+	--ring: #d9661a;
+	--radius: 1rem;
+	--chart-1: #d9661a;
 	--chart-2: #2f7d86;
 	--chart-3: #5a63c8;
 	--chart-4: #b23a55;
 	--chart-5: #6f7a33;
-	--table-header: #f5f2ee;
+	--table-header: var(--card);
 	--chart-saturation: 60%;
 	--chart-lightness: 50%;
 	--container: 1500px;
+	--cream: #e9cfa6;
+	--cream-strong: #c79a5c;
+	--glow: rgb(217 102 26 / 0.28);
+	--dial-track: #ece2d3;
+	--dial-face: #f6efe4;
+	--dial-face-hi: #fffaf2;
+	--dial-line: rgb(60 40 20 / 0.14);
+	--dial-line-strong: rgb(60 40 20 / 0.35);
+	--surface-top: #fffcf7;
+	--surface-bottom: #fbf5ec;
+	--surface-edge: rgb(255 255 255 / 0.9);
+	--surface-shadow: 0 1px 2px rgb(60 40 20 / 0.05), 0 12px 32px -18px rgb(60 40 20 / 0.25);
+	--page-glow: radial-gradient(ellipse 70% 45% at 50% -8%, rgb(255 170 90 / 0.22), transparent 70%);
 }
 
 .dark {
 	color-scheme: dark;
-	--background: #1a1917;
-	--foreground: #f0edea;
-	--card: #211f1d;
-	--card-foreground: #f0edea;
-	--popover: #211f1d;
-	--popover-foreground: #f0edea;
-	--primary: #e0913f;
-	--primary-foreground: #241f18;
-	--secondary: #2d2a26;
-	--secondary-foreground: #f0edea;
-	--muted: #262421;
-	--muted-foreground: #9c958b;
-	--accent: #2d2a26;
-	--accent-foreground: #f0edea;
-	--destructive: #e05555;
-	--destructive-foreground: #241f18;
-	--border: #3a3733;
-	--input: #3a3733;
-	--ring: #edaa5f;
-	--table-header: #211f1d;
-	--radius: 0.8rem;
+	--background: #0b0907;
+	--foreground: #f3ece3;
+	--card: #15120f;
+	--card-foreground: #f3ece3;
+	--popover: #1a1613;
+	--popover-foreground: #f3ece3;
+	--primary: #ff8a2b;
+	--primary-foreground: #1d1006;
+	--secondary: #221d18;
+	--secondary-foreground: #f3ece3;
+	--muted: #1d1915;
+	--muted-foreground: #a3978a;
+	--accent: #26201a;
+	--accent-foreground: #f3ece3;
+	--destructive: #ef5a4c;
+	--destructive-foreground: #1d1006;
+	--border: #2a241e;
+	--input: #332c25;
+	--ring: #ff9a45;
+	--table-header: var(--card);
+	--chart-1: #ff8a2b;
 	--chart-saturation: 55%;
-	--chart-lightness: 55%;
+	--chart-lightness: 58%;
+	--cream: #f3dcb6;
+	--cream-strong: #f3dcb6;
+	--glow: rgb(255 138 43 / 0.45);
+	--dial-track: #1d1915;
+	--dial-face: #100d0a;
+	--dial-face-hi: #241d16;
+	--dial-line: rgb(255 236 210 / 0.12);
+	--dial-line-strong: rgb(255 236 210 / 0.4);
+	--surface-top: #1a1612;
+	--surface-bottom: #110e0b;
+	--surface-edge: rgb(255 236 210 / 0.05);
+	--surface-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 18px 40px -20px rgb(0 0 0 / 0.8);
+	--page-glow: radial-gradient(ellipse 65% 40% at 50% -6%, rgb(255 150 60 / 0.13), transparent 70%),
+		radial-gradient(ellipse 50% 35% at 100% 0%, rgb(255 190 120 / 0.05), transparent 70%);
 }
 
 @theme inline {
@@ -119,6 +147,8 @@
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
 	--color-table-header: var(--table-header);
+	--color-cream: var(--cream);
+	--color-cream-strong: var(--cream-strong);
 }
 
 @layer utilities {
@@ -173,6 +203,15 @@
 	body {
 		@apply bg-background text-foreground;
 		font-variant-ligatures: no-contextual;
+		background-image: var(--page-glow);
+		background-repeat: no-repeat;
+		background-attachment: fixed;
+		min-height: 100vh;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background: color-mix(in oklab, var(--primary) 35%, transparent);
 	}
 
 	button {
@@ -207,6 +246,31 @@
 	&::-webkit-scrollbar {
 		display: none;
 	}
+}
+
+/* A raised panel: a faint top-lit gradient, a hairline top highlight and a long soft shadow, so cards
+   read as objects sitting on the warm-black night instead of flat boxes. Every rounded card picks it
+   up; small rounded-md controls that also use bg-card are left alone so their hover colours work. */
+@utility surface {
+	background-color: var(--card);
+	background-image: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+	box-shadow: inset 0 1px 0 var(--surface-edge), var(--surface-shadow);
+	border-radius: var(--radius-xl);
+}
+
+/* The page heading: big and thin, like the dial's clock face. */
+@utility page-title {
+	@apply text-3xl sm:text-4xl font-light tracking-tight;
+}
+
+/* Section labels in the "NEXT" style: small caps, wide tracking, quiet. */
+@utility eyebrow {
+	@apply text-[0.7rem] font-medium uppercase tracking-[0.2em] text-muted-foreground;
+}
+
+/* Big readouts (tile values, countdowns): thin weight, tabular. */
+@utility numeral {
+	@apply font-extralight tabular-nums tracking-tight;
 }
 
 @utility text-card-title {
@@ -284,4 +348,25 @@
 	.table-stack tbody td[colspan] {
 		flex: 1 1 100%;
 	}
+}
+
+/* Cards and tiles across every page (rounded-lg|xl + bg-card) get the raised surface. */
+.rounded-lg.bg-card,
+.rounded-xl.bg-card {
+	background-image: linear-gradient(180deg, var(--surface-top), var(--surface-bottom));
+	box-shadow: inset 0 1px 0 var(--surface-edge), var(--surface-shadow);
+	border-radius: var(--radius-xl);
+}
+
+@keyframes bezel-pulse {
+	0%, 100% { opacity: 0.55; transform: scale(1); }
+	50% { opacity: 1; transform: scale(1.35); }
+}
+.bezel-pulse {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: bezel-pulse 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+	.bezel-pulse { animation: none; }
 }

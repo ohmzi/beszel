@@ -54,7 +54,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1 flex items-center gap-2">
+				<h1 className="page-title mb-1.5 flex items-center gap-3">
 					{ov ? <span className={`block size-2.5 rounded-full ${dotFor(ov.overall)}`} /> : null}
 					<Trans>Checks</Trans>
 				</h1>
@@ -96,7 +96,7 @@ export default memo(() => {
 							const t = ov.tiers?.[key]
 							return (
 								<div key={key} className="rounded-lg border border-border bg-card p-3">
-									<div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
+									<div className="eyebrow">{label}</div>
 									<div className="text-sm mt-1">
 										{t?.last_run ? (
 											<>
@@ -125,7 +125,7 @@ export default memo(() => {
 
 			{days.length ? (
 				<>
-					<h2 className="text-lg font-semibold mb-2">
+					<h2 className="eyebrow mb-2">
 						<Trans>30-day health calendar</Trans>
 					</h2>
 					<div className="flex flex-wrap gap-1.5 mb-6">
@@ -140,7 +140,7 @@ export default memo(() => {
 				</>
 			) : null}
 
-			<h2 className="text-lg font-semibold mb-2">
+			<h2 className="eyebrow mb-2">
 				<Trans>Right now</Trans>
 			</h2>
 			{!rows.length ? (
@@ -195,7 +195,7 @@ export default memo(() => {
 			)}
 			{(acks?.acks?.length ?? 0) > 0 ? (
 				<>
-					<h2 className="text-lg font-semibold mt-8 mb-2">
+					<h2 className="eyebrow mt-10 mb-3">
 						<Trans>Acknowledged issues</Trans>
 					</h2>
 					<p className="text-sm text-muted-foreground mb-3">

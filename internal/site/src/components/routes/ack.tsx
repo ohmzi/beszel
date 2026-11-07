@@ -61,7 +61,7 @@ export default memo(() => {
 				</span>
 			</div>
 
-			<p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">
+			<p className="eyebrow mb-1">
 				<Trans>Alert acknowledgement</Trans>
 			</p>
 
@@ -71,7 +71,7 @@ export default memo(() => {
 				</p>
 			) : state === "applied" ? (
 				<>
-					<h1 className="text-2xl font-semibold mb-2">
+					<h1 className="page-title mb-2">
 						<Trans>Applied</Trans>
 					</h1>
 					<p className="text-sm text-muted-foreground">
@@ -82,7 +82,7 @@ export default memo(() => {
 				</>
 			) : peek === null ? (
 				<>
-					<h1 className="text-2xl font-semibold mb-2">
+					<h1 className="page-title mb-2">
 						<Trans>This link is not valid</Trans>
 					</h1>
 					<p className="text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export default memo(() => {
 				</>
 			) : (
 				<>
-					<h1 className="text-2xl font-semibold mb-2">
+					<h1 className="page-title mb-2">
 						<Trans>Acknowledge this alert?</Trans>
 					</h1>
 					<div className="rounded-lg border border-border bg-card p-4 mb-4">

@@ -36,7 +36,13 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(({ className, stack
 	})
 
 	return (
-		<div className="relative w-full overflow-auto">
+		// page-level (stacked) tables sit in a raised panel like the rest of the cards
+		<div
+			className={cn(
+				"relative w-full overflow-auto",
+				stack && "surface border border-border/60 bg-card px-1 sm:px-2 [&_thead]:bg-transparent"
+			)}
+		>
 			<table
 				ref={setRef}
 				className={cn("w-full caption-bottom text-sm", stack && "table-stack", className)}
@@ -77,7 +83,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 		<tr
 			ref={ref}
 			className={cn(
-				"border-b border-border/60 hover:bg-muted/40 dark:hover:bg-muted/20 data-[state=selected]:bg-muted/40!",
+				"border-b border-border/50 transition-colors hover:bg-muted/40 dark:hover:bg-primary/[0.04] data-[state=selected]:bg-muted/40!",
 				className
 			)}
 			{...props}
@@ -91,7 +97,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
 		<th
 			ref={ref}
 			className={cn(
-				"h-12 px-4 text-start align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pe-0",
+				"h-11 px-4 text-start align-middle text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted-foreground [&:has([role=checkbox])]:pe-0",
 				className
 			)}
 			{...props}

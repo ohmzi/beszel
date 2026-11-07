@@ -137,6 +137,10 @@ msgstr ""
 msgid "24 hours"
 msgstr "24 сата"
 
+#: src/components/day-dial.tsx
+msgid "24-hour maintenance dial"
+msgstr ""
+
 #: src/components/routes/system/charts/container-network.tsx
 msgid "24h (↓ / ↑)"
 msgstr ""
@@ -322,6 +326,10 @@ msgstr "Упозорења"
 msgid "alerts sent"
 msgstr ""
 
+#: src/components/day-dial.tsx
+msgid "All clear"
+msgstr ""
+
 #: src/components/command-palette.tsx
 #: src/components/containers-table/containers-table.tsx
 msgid "All Containers"
@@ -343,6 +351,10 @@ msgstr ""
 #: src/components/systems-table/systems-table.tsx
 msgid "All Systems"
 msgstr "Сви системи"
+
+#: src/components/day-dial.tsx
+msgid "Always running:"
+msgstr ""
 
 #: src/components/routes/network.tsx
 msgid "applied"
@@ -625,6 +637,8 @@ msgstr "Промена"
 msgid "Change display units for metrics."
 msgstr "Промените јединице приказа за метрике."
 
+#: src/components/day-dial.tsx
+#: src/components/day-dial.tsx
 #: src/components/routes/maintenance.tsx
 msgid "Change freeze"
 msgstr ""
@@ -748,6 +762,7 @@ msgstr "Кликните да копирате"
 msgid "collecting…"
 msgstr ""
 
+#: src/components/day-dial.tsx
 #: src/components/routes/report.tsx
 msgid "Coming up"
 msgstr ""
@@ -1010,6 +1025,10 @@ msgstr "Дневно"
 
 #: src/components/routes/reports.tsx
 msgid "Daily and weekly maintenance reports, newest first."
+msgstr ""
+
+#: src/components/day-dial.tsx
+msgid "Daily maintenance window"
 msgstr ""
 
 #: src/components/routes/report.tsx
@@ -1633,6 +1652,10 @@ msgctxt "Docker image"
 msgid "Image update available"
 msgstr "Dostupno je ažuriranje slike"
 
+#: src/components/day-dial.tsx
+msgid "in"
+msgstr ""
+
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Inactive"
 msgstr "Неактивно"
@@ -1676,6 +1699,7 @@ msgstr "Језик"
 msgid "Largest by memory"
 msgstr ""
 
+#: src/components/day-dial.tsx
 #: src/components/routes/checks.tsx
 #: src/components/routes/network.tsx
 msgid "last"
@@ -1857,6 +1881,10 @@ msgstr ""
 msgid "Maintenance is paused (kill switch on): no cleanup actions run."
 msgstr ""
 
+#: src/components/day-dial.tsx
+msgid "Maintenance window"
+msgstr ""
+
 #. Package version
 #: src/components/routes/system/package-updates-table.tsx
 msgid "Major"
@@ -1980,6 +2008,10 @@ msgstr "Име"
 msgid "need attention"
 msgstr ""
 
+#: src/components/day-dial.tsx
+msgid "Needs a look"
+msgstr ""
+
 #: src/components/containers-table/containers-table-columns.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Net"
@@ -2045,6 +2077,10 @@ msgstr ""
 
 #: src/components/routes/checks.tsx
 msgid "next"
+msgstr ""
+
+#: src/components/day-dial.tsx
+msgid "Next"
 msgstr ""
 
 #: src/components/routes/maintenance.tsx
@@ -2180,6 +2216,10 @@ msgstr ""
 msgid "No targets found."
 msgstr "Циљеви нису пронађени."
 
+#: src/components/day-dial.tsx
+msgid "No timers due."
+msgstr ""
+
 #: src/components/routes/web.tsx
 msgid "No website log yet. {error}"
 msgstr ""
@@ -2208,6 +2248,10 @@ msgstr ""
 msgid "not scheduled"
 msgstr ""
 
+#: src/components/day-dial.tsx
+msgid "Nothing scheduled"
+msgstr ""
+
 #: src/components/command-palette.tsx
 #: src/components/routes/maintenance.tsx
 #: src/components/routes/settings/layout.tsx
@@ -2218,6 +2262,10 @@ msgstr "Обавештења"
 #: src/lib/alerts.ts
 msgid "Notifications may include recent container log excerpts."
 msgstr "Обавештења могу да садрже недавне исечке из дневника контејнера."
+
+#: src/components/day-dial.tsx
+msgid "Now"
+msgstr ""
 
 #: src/components/routes/system/charts/container-network.tsx
 msgid "Now (↓ / ↑)"
@@ -2383,6 +2431,7 @@ msgstr ""
 msgid "Pause"
 msgstr "Паузирај"
 
+#: src/components/day-dial.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Paused"
 msgstr "Паузирано"
@@ -2847,6 +2896,10 @@ msgstr "Закажите тихе сате када се обавештења н
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Schedule quiet hours where notifications will not be sent."
 msgstr "Закажите тихе сате када се обавештења неће слати."
+
+#: src/components/day-dial.tsx
+msgid "Scheduled job"
+msgstr ""
 
 #: src/components/routes/maintenance.tsx
 msgid "Scheduler:"
@@ -3321,6 +3374,10 @@ msgstr ""
 msgid "This finding has no block target, so it cannot be blocked."
 msgstr ""
 
+#: src/components/day-dial.tsx
+msgid "This host"
+msgstr ""
+
 #: src/components/routes/ack.tsx
 msgid "This link is not valid"
 msgstr ""
@@ -3508,6 +3565,10 @@ msgstr ""
 msgid "Triggers when usage of any disk exceeds a threshold"
 msgstr "Окида се када употреба било ког диска премаши праг"
 
+#: src/components/day-dial.tsx
+msgid "Trouble"
+msgstr ""
+
 #: src/components/routes/ack.tsx
 msgid "Try again, or acknowledge from the dashboard."
 msgstr ""
@@ -3569,6 +3630,10 @@ msgstr "Неограничено"
 
 #: src/components/routes/network.tsx
 msgid "Until"
+msgstr ""
+
+#: src/components/day-dial.tsx
+msgid "Until next"
 msgstr ""
 
 #. Context: System is up

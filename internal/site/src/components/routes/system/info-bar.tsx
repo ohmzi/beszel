@@ -137,7 +137,7 @@ export default function InfoBar({
 		<Card>
 			<div className="grid xl:flex xl:gap-4 px-4 sm:px-6 pt-3 sm:pt-4 pb-5">
 				<div className="min-w-0">
-					<h1 className="text-2xl sm:text-[1.6rem] font-semibold mb-1.5">{system.name}</h1>
+					<h1 className="text-2xl sm:text-3xl font-light tracking-tight mb-1.5">{system.name}</h1>
 					<div className="flex flex-wrap items-center pt-1 pb-4 xl:p-0 xl:mt-1 gap-x-3 gap-y-2 text-sm text-nowrap opacity-90">
 						<Tooltip>
 							<TooltipTrigger asChild>

@@ -18,8 +18,8 @@ type Item = {
 
 const tile = (label: string, value: string, sub?: string) => (
 	<div className="min-w-0 rounded-lg border border-border bg-card p-3">
-		<div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
-		<div className="text-xl font-semibold tabular-nums">{value}</div>
+		<div className="eyebrow">{label}</div>
+		<div className="text-3xl numeral">{value}</div>
 		{sub ? <div className="truncate text-xs text-muted-foreground">{sub}</div> : null}
 	</div>
 )
@@ -40,7 +40,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Migration</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">

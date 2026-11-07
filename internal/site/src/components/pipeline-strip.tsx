@@ -62,7 +62,7 @@ export function PipelineStrip() {
 				<div className="border-t border-border px-3 py-3 space-y-3">
 					{reasons.length ? (
 						<div>
-							<div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">
+							<div className="eyebrow mb-1">
 								<Trans>Verdict</Trans>
 							</div>
 							<ul className="text-sm list-disc ps-5 text-muted-foreground">
@@ -75,7 +75,7 @@ export function PipelineStrip() {
 
 					{parts.length ? (
 						<div>
-							<div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">
+							<div className="eyebrow mb-1">
 								<Trans>Parts of the pipeline</Trans>
 							</div>
 							<div className="grid gap-x-4 sm:grid-cols-2">

@@ -85,7 +85,7 @@ export default memo(() => {
 		return (
 			<>
 				<div className="mb-4">
-					<h1 className="text-2xl font-semibold mb-1">
+					<h1 className="page-title mb-1.5">
 						<Trans>Registry</Trans>
 					</h1>
 					<p className="text-sm text-muted-foreground">
@@ -106,7 +106,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Registry</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">
@@ -232,7 +232,7 @@ export default memo(() => {
 									<div className="border-t border-border p-3 text-sm space-y-3">
 										{r.does ? (
 											<div>
-												<div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">
+												<div className="eyebrow mb-1">
 													<Trans>What the script does</Trans>
 												</div>
 												<p className="whitespace-pre-wrap">{r.does}</p>
@@ -240,7 +240,7 @@ export default memo(() => {
 										) : null}
 										{r.proof ? (
 											<div>
-												<div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">
+												<div className="eyebrow mb-1">
 													<Trans>Safety proof</Trans>
 												</div>
 												<p>{r.proof}</p>

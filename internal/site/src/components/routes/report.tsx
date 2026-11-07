@@ -78,7 +78,7 @@ const GRADE_BG: Record<string, string> = {
 }
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
-	<h2 className="text-lg font-semibold mt-8 mb-2">{children}</h2>
+	<h2 className="eyebrow mt-10 mb-3">{children}</h2>
 )
 
 export default memo(({ id }: { id: string }) => {
@@ -118,7 +118,7 @@ export default memo(({ id }: { id: string }) => {
 					{h.grade ?? "?"}
 				</span>
 				<div>
-					<h1 className="text-2xl font-semibold mb-1">
+					<h1 className="page-title mb-1.5">
 						{r.kind === "weekly" ? <Trans>Weekly report</Trans> : <Trans>Daily report</Trans>}
 					</h1>
 					<p className="text-sm text-muted-foreground">
@@ -137,37 +137,37 @@ export default memo(({ id }: { id: string }) => {
 
 			<div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
 				<div className="rounded-lg border border-border bg-card p-3">
-					<div className="text-xs uppercase tracking-wide text-muted-foreground">
+					<div className="eyebrow">
 						<Trans>Time healthy</Trans>
 					</div>
-					<div className="text-xl font-semibold tabular-nums">
+					<div className="text-3xl numeral">
 						{typeof h.time_ok_pct === "number" ? `${h.time_ok_pct.toFixed(1)}%` : "-"}
 					</div>
 				</div>
 				<div className="rounded-lg border border-border bg-card p-3">
-					<div className="text-xs uppercase tracking-wide text-muted-foreground">
+					<div className="eyebrow">
 						<Trans>Incidents</Trans>
 					</div>
-					<div className="text-xl font-semibold tabular-nums">{inc.opened ?? 0}</div>
+					<div className="text-3xl numeral">{inc.opened ?? 0}</div>
 					<div className="text-xs text-muted-foreground">
 						{inc.resolved ?? 0} <Trans>resolved</Trans>
 						{inc.open_now ? ` · ${inc.open_now} open` : ""}
 					</div>
 				</div>
 				<div className="rounded-lg border border-border bg-card p-3">
-					<div className="text-xs uppercase tracking-wide text-muted-foreground">
+					<div className="eyebrow">
 						<Trans>Load spikes</Trans>
 					</div>
-					<div className="text-xl font-semibold tabular-nums">{sp.count ?? 0}</div>
+					<div className="text-3xl numeral">{sp.count ?? 0}</div>
 					<div className="text-xs text-muted-foreground">
 						{sp.oom_kills ? `${sp.oom_kills} OOM-killed` : sp.handled_without_harm ? "nothing harmed" : ""}
 					</div>
 				</div>
 				<div className="rounded-lg border border-border bg-card p-3">
-					<div className="text-xs uppercase tracking-wide text-muted-foreground">
+					<div className="eyebrow">
 						<Trans>Space freed</Trans>
 					</div>
-					<div className="text-xl font-semibold tabular-nums">{bytes(a.freed_bytes)}</div>
+					<div className="text-3xl numeral">{bytes(a.freed_bytes)}</div>
 					<div className="text-xs text-muted-foreground">
 						{a.count ?? 0} <Trans>actions</Trans>
 					</div>
@@ -328,8 +328,8 @@ export default memo(({ id }: { id: string }) => {
 							["NVMe", temp.nvme_avg, temp.nvme_max],
 						].map(([k, avg, max]) => (
 							<div key={k as string} className="rounded-lg border border-border bg-card p-3">
-								<div className="text-xs uppercase tracking-wide text-muted-foreground">{k as string}</div>
-								<div className="text-xl font-semibold tabular-nums">
+								<div className="eyebrow">{k as string}</div>
+								<div className="text-3xl numeral">
 									{typeof avg === "number" ? `${Math.round(avg)}°C` : "-"}
 								</div>
 								<div className="text-xs text-muted-foreground">

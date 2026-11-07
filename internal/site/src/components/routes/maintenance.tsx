@@ -62,14 +62,14 @@ type Note = {
 
 const tile = (label: string, value: string, sub?: string) => (
 	<div className="rounded-lg border border-border bg-card p-3">
-		<div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
-		<div className="text-xl font-semibold tabular-nums">{value}</div>
+		<div className="eyebrow">{label}</div>
+		<div className="text-3xl numeral">{value}</div>
 		{sub ? <div className="text-xs text-muted-foreground">{sub}</div> : null}
 	</div>
 )
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
-	<h2 className="text-lg font-semibold mt-8 mb-2">{children}</h2>
+	<h2 className="eyebrow mt-10 mb-3">{children}</h2>
 )
 
 const AUTOFIX_STALE_S = 300
@@ -320,7 +320,7 @@ export default memo(() => {
 	return (
 		<>
 			<div className="mb-4">
-				<h1 className="text-2xl font-semibold mb-1">
+				<h1 className="page-title mb-1.5">
 					<Trans>Maintenance</Trans>
 				</h1>
 				<p className="text-sm text-muted-foreground">

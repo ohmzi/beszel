@@ -4,6 +4,7 @@ import { memo, Suspense, useEffect } from "react"
 import SystemsTable from "@/components/systems-table/systems-table"
 import SystemDetail from "@/components/routes/system"
 import { LivePanels } from "@/components/live-panels"
+import { DayDial } from "@/components/day-dial"
 import { FooterRepoLink } from "@/components/footer-repo-link"
 import { $systems } from "@/lib/stores"
 
@@ -21,6 +22,7 @@ export default memo(() => {
 	if (solo) {
 		return (
 			<>
+				<DayDial />
 				<SystemDetail id={solo.id} />
 				<LivePanels />
 				{/* the true end of the page, so the feed below the charts is clearly finished */}
@@ -32,6 +34,7 @@ export default memo(() => {
 
 	return (
 		<>
+			<DayDial />
 			<Suspense>
 				<SystemsTable />
 			</Suspense>

@@ -146,7 +146,7 @@ function SectionButtons({ className, labeled }: { className?: string; labeled?: 
 								? cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-9 gap-1.5 px-2.5 text-[0.8rem] font-normal")
 								: buttonVariants({ variant: "ghost", size: "icon" }),
 							active
-								? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
+								? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary shadow-[0_0_18px_-6px_var(--glow)] ring-1 ring-primary/25"
 								: "text-muted-foreground hover:text-foreground"
 						)}
 						onMouseEnter={runOnce(s.load)}
@@ -176,7 +176,7 @@ export default function Navbar() {
 
 	return (
 		<>
-			<div className="flex items-center h-14 md:h-16 bg-card px-4 pe-3 sm:px-6 border border-border/60 bt-0 rounded-md my-4">
+			<div className="flex items-center h-14 md:h-16 px-4 pe-3 sm:px-6 border border-border/60 rounded-2xl my-4 bg-card/70 backdrop-blur-xl shadow-[inset_0_1px_0_var(--surface-edge),var(--surface-shadow)]">
 				<Suspense>
 					<CommandPalette open={commandPaletteOpen} setOpen={setCommandPaletteOpen} />
 				</Suspense>
@@ -189,8 +189,8 @@ export default function Navbar() {
 					onMouseEnter={runOnce(() => import("@/components/routes/home"))}
 				>
 					<Logo className="h-6 w-6 shrink-0" />
-					<span className="hidden sm:inline text-base font-semibold tracking-tight text-foreground">
-						Ohmz<span className="font-normal text-muted-foreground">Maintainer</span>
+					<span className="hidden sm:inline text-lg font-semibold tracking-tight text-foreground">
+						Ohmz<span className="font-light text-muted-foreground">Maintainer</span>
 					</span>
 				</Link>
 
