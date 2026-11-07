@@ -25,6 +25,15 @@ type Autofix = {
 	services?: AutofixService[]
 	events?: AutofixEvent[]
 }
+type SecurityFinding = { severity?: string; check?: string; title?: string; detail?: string }
+type SecurityRoute = { host?: string; expect?: string | null; got?: string }
+type Security = {
+	generated_at?: number
+	level?: string
+	counts?: Record<string, number>
+	findings?: SecurityFinding[]
+	routes?: SecurityRoute[]
+}
 type Job = {
 	job?: string
 	title?: string
@@ -64,6 +73,15 @@ const H2 = ({ children }: { children: React.ReactNode }) => (
 )
 
 const AUTOFIX_STALE_S = 300
+const SECURITY_STALE_S = 12 * 3600
+const SEVERITY_ORDER = ["crit", "warn", "info", "ok"]
+const SEVERITY_TEXT: Record<string, string> = { crit: "Critical", warn: "Warning", info: "Info", ok: "OK" }
+const severityRank = (severity?: string) => {
+	const i = SEVERITY_ORDER.indexOf(severity ?? "")
+	return i < 0 ? SEVERITY_ORDER.length : i
+}
+const routeNeedsAttention = (r: SecurityRoute) =>
+	!r.expect || r.got === "dead" || r.expect === "retired" || (r.expect === "access" && r.got !== "access")
 
 const autofixDetail = (s: AutofixService) => {
 	if (s.hold) return `Held since ${when(s.hold.since)}: ${s.hold.reason ?? "no reason given"}`
@@ -155,8 +173,111 @@ const AutofixSection = ({ data }: { data: Autofix | null }) => {
 	)
 }
 
+const SecuritySection = ({ data }: { data: Security | null }) => {
+	if (!data) {
+		return (
+			<div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-muted-foreground text-sm">
+				<Trans>Waiting for the first data</Trans>
+			</div>
+		)
+	}
+	const stale = Date.now() / 1000 - (data.generated_at ?? 0) > SECURITY_STALE_S
+	const counts = data.counts ?? {}
+	const findings = [...(data.findings ?? [])].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))
+	const routes = (data.routes ?? []).filter(routeNeedsAttention)
+	return (
+		<>
+			{stale ? (
+				<p className="text-sm text-red-500 mb-2">
+					<Trans>The security check has not reported in over 12 hours, so this may be out of date.</Trans>
+				</p>
+			) : null}
+			<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm mb-2">
+				<span className={`block size-2 rounded-full ${dotFor(data.level)}`} />
+				<span className="font-medium">{SEVERITY_TEXT[data.level ?? ""] ?? ""}</span>
+				<span className="text-muted-foreground">
+					{counts.crit ?? 0} critical · {counts.warn ?? 0} warnings · {counts.info ?? 0} notes
+					{data.generated_at ? ` · ${when(data.generated_at)}` : ""}
+				</span>
+			</div>
+			{findings.length ? (
+				<Table stack>
+					<TableHeader className="bg-table-header">
+						<TableRow>
+							<TableHead className="w-28">
+								<Trans>Severity</Trans>
+							</TableHead>
+							<TableHead className="w-32">
+								<Trans>Check</Trans>
+							</TableHead>
+							<TableHead>
+								<Trans>Finding</Trans>
+							</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{findings.map((f, i) => (
+							<TableRow key={`${f.check ?? ""}-${i}`}>
+								<TableCell>
+									<span className="flex items-center gap-1.5">
+										<span className={`block size-2 rounded-full ${dotFor(f.severity)}`} />
+										{SEVERITY_TEXT[f.severity ?? ""] ?? ""}
+									</span>
+								</TableCell>
+								<TableCell className="text-muted-foreground">{f.check ?? ""}</TableCell>
+								<TableCell>
+									<span className="block font-medium">{f.title ?? ""}</span>
+									{f.detail ? <span className="block text-sm text-muted-foreground">{f.detail}</span> : null}
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			) : (
+				<div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-muted-foreground text-sm">
+					<Trans>No exposure found.</Trans>
+				</div>
+			)}
+			{routes.length ? (
+				<>
+					<h3 className="text-sm font-semibold mt-4 mb-2">
+						<Trans>Routes needing attention</Trans>
+					</h3>
+					<Table stack>
+						<TableHeader className="bg-table-header">
+							<TableRow>
+								<TableHead>
+									<Trans>Host</Trans>
+								</TableHead>
+								<TableHead className="w-32">
+									<Trans>Expected</Trans>
+								</TableHead>
+								<TableHead className="w-32">
+									<Trans>Got</Trans>
+								</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{routes.map((r, i) => (
+								<TableRow key={r.host ?? i}>
+									<TableCell className="font-medium break-all">{r.host ?? ""}</TableCell>
+									<TableCell className="text-muted-foreground">
+										{r.expect ? r.expect : <Trans>not in config</Trans>}
+									</TableCell>
+									<TableCell className="text-muted-foreground">{r.got ?? ""}</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				</>
+			) : null}
+		</>
+	)
+}
+
 export default memo(() => {
 	const autofix = useMaintenanceFile<Autofix>("autofix.json")
+	const security = useMaintenanceFile<Security>("security.json")
 	const actions = useMaintenanceFile<{ recent?: Action[]; totals?: Record<string, number>; journal?: Journal[] }>(
 		"actions.json"
 	)
@@ -250,6 +371,11 @@ export default memo(() => {
 				<Trans>Auto-fix</Trans>
 			</H2>
 			<AutofixSection data={autofix} />
+
+			<H2>
+				<Trans>Security</Trans>
+			</H2>
+			<SecuritySection data={security} />
 
 			<H2>
 				<Trans>Recent actions</Trans>
