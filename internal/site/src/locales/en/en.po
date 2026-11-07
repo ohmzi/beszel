@@ -28,11 +28,26 @@ msgstr "{0, plural, one {# failing check} other {# failing checks}}"
 msgid "{0, plural, one {# open incident} other {# open incidents}}"
 msgstr "{0, plural, one {# open incident} other {# open incidents}}"
 
+#. placeholder {0}: leg.toUpperCase()
+#: src/components/needs-you.tsx
+msgid "{0} alerts are not getting through"
+msgstr "{0} alerts are not getting through"
+
+#. placeholder {0}: held.length
+#: src/components/needs-you.tsx
+msgid "{0} alerts held back today"
+msgstr "{0} alerts held back today"
+
 #. placeholder {0}: newVersion.v
 #: src/components/footer-repo-link.tsx
 msgctxt "New version available"
 msgid "{0} available"
 msgstr "{0} available"
+
+#. placeholder {0}: m.carriedOpen.length
+#: src/components/day-dial.tsx
+msgid "{0} long-running problems still open"
+msgstr "{0} long-running problems still open"
 
 #. placeholder {0}: table.getFilteredSelectedRowModel().rows.length
 #. placeholder {1}: table.getFilteredRowModel().rows.length
@@ -45,11 +60,21 @@ msgstr "{0} of {1} row(s) selected."
 msgid "{0} problems open"
 msgstr "{0} problems open"
 
+#. placeholder {0}: sec.length
+#: src/components/needs-you.tsx
+msgid "{0} security warnings"
+msgstr "{0} security warnings"
+
 #. placeholder {0}: selectedIds.size
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "{0} selected"
 msgstr "{0} selected"
+
+#. placeholder {0}: i.title ?? ""
+#: src/components/needs-you.tsx
+msgid "{0}: still open"
+msgstr "{0}: still open"
 
 #: src/components/active-alerts.tsx
 msgid "{alertCount, plural, one {# active alert} other {# active alerts}}"
@@ -103,9 +128,21 @@ msgstr "{total, plural, one {# update} other {# updates}}"
 msgid "{totalCount, plural, one {# service} other {# services}}"
 msgstr "{totalCount, plural, one {# service} other {# services}}"
 
+#: src/components/needs-you.tsx
+msgid "{waiting} pages are still queued. If this happens most days, the budget is too small or one check is too noisy."
+msgstr "{waiting} pages are still queued. If this happens most days, the budget is too small or one check is too noisy."
+
+#: src/components/needs-you.tsx
+msgid "{waiting} pages waiting to send"
+msgstr "{waiting} pages waiting to send"
+
 #: src/lib/utils.ts
 msgid "1 hour"
 msgstr "1 hour"
+
+#: src/components/day-dial.tsx
+msgid "1 long-running problem still open"
+msgstr "1 long-running problem still open"
 
 #. Load average
 #: src/components/routes/system/charts/load-average-chart.tsx
@@ -171,6 +208,10 @@ msgstr "7d (↓ / ↑)"
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "7d ↓ / ↑"
 msgstr "7d ↓ / ↑"
+
+#: src/components/day-dial.tsx
+msgid "A problem that started in these 24 h (serious / moderate)"
+msgstr "A problem that started in these 24 h (serious / moderate)"
 
 #: src/components/day-dial.tsx
 msgid "A quiet day: nothing broke and nothing needed fixing."
@@ -327,8 +368,8 @@ msgid "Alerts"
 msgstr "Alerts"
 
 #: src/components/day-dial.tsx
-msgid "alerts failed to send"
-msgstr "alerts failed to send"
+#~ msgid "alerts failed to send"
+#~ msgstr "alerts failed to send"
 
 #: src/components/day-dial.tsx
 #: src/components/routes/report.tsx
@@ -397,6 +438,16 @@ msgstr "Attention"
 #: src/components/routes/maintenance.tsx
 msgid "Auto-fix"
 msgstr "Auto-fix"
+
+#. placeholder {0}: s.name ?? ""
+#: src/components/needs-you.tsx
+msgid "Auto-fix could not bring back {0}"
+msgstr "Auto-fix could not bring back {0}"
+
+#. placeholder {0}: s.name ?? ""
+#: src/components/needs-you.tsx
+msgid "Auto-fix is held for {0}"
+msgstr "Auto-fix is held for {0}"
 
 #: src/components/routes/maintenance.tsx
 msgid "Auto-fix is paused for every service."
@@ -701,6 +752,10 @@ msgstr "Check {email} for a reset link."
 msgid "Check logs for more details."
 msgstr "Check logs for more details."
 
+#: src/components/needs-you.tsx
+msgid "Check the homelab-maint timers and the Pipeline health page."
+msgstr "Check the homelab-maint timers and the Pipeline health page."
+
 #: src/components/routes/settings/heartbeat.tsx
 msgid "Check your monitoring service"
 msgstr "Check your monitoring service"
@@ -761,6 +816,7 @@ msgstr "Clear all"
 msgid "Clear matches"
 msgstr "Clear matches"
 
+#: src/components/day-dial.tsx
 #: src/components/day-dial.tsx
 msgid "cleared"
 msgstr "cleared"
@@ -1106,6 +1162,10 @@ msgstr "Delete fingerprint"
 #: src/components/routes/alerts.tsx
 msgid "Delivery"
 msgstr "Delivery"
+
+#: src/components/day-dial.tsx
+msgid "Delivery failing:"
+msgstr "Delivery failing:"
 
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Description"
@@ -1635,6 +1695,10 @@ msgstr "Heartbeat Monitoring"
 msgid "Heartbeat sent successfully"
 msgstr "Heartbeat sent successfully"
 
+#: src/components/day-dial.tsx
+msgid "held back by the daily budget"
+msgstr "held back by the daily budget"
+
 #: src/components/logs-display.tsx
 msgid "Hide timestamps"
 msgstr "Hide timestamps"
@@ -1696,6 +1760,10 @@ msgstr "I/O Utilization"
 #: src/lib/i18n.ts
 msgid "Idle"
 msgstr "Idle"
+
+#: src/components/needs-you.tsx
+msgid "If this happens most days, the budget is too small or one check is too noisy."
+msgstr "If this happens most days, the budget is too small or one check is too noisy."
 
 #: src/components/login/forgot-pass-form.tsx
 msgid "If you've lost the password to your admin account, you may reset it using the following command."
@@ -2087,6 +2155,10 @@ msgstr "need attention"
 msgid "Needs a look"
 msgstr "Needs a look"
 
+#: src/components/needs-you.tsx
+msgid "Needs you"
+msgstr "Needs you"
+
 #: src/components/containers-table/containers-table-columns.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Net"
@@ -2149,6 +2221,10 @@ msgstr "Never blocked: this address is in a protected range, so there is nothing
 #: src/components/routes/network.tsx
 msgid "Never-block"
 msgstr "Never-block"
+
+#: src/components/day-dial.tsx
+msgid "New problems"
+msgstr "New problems"
 
 #: src/components/routes/checks.tsx
 msgid "next"
@@ -2224,6 +2300,10 @@ msgstr "No logs found."
 #: src/components/routes/network.tsx
 msgid "No maintenance agent is connected, so the request cannot be sent."
 msgstr "No maintenance agent is connected, so the request cannot be sent."
+
+#: src/components/day-dial.tsx
+msgid "No new problems for"
+msgstr "No new problems for"
 
 #: src/components/routes/network.tsx
 msgid "No open findings in the data available"
@@ -2335,6 +2415,15 @@ msgstr "not scheduled"
 msgid "notes"
 msgstr "notes"
 
+#. placeholder {0}: dur(age)
+#: src/components/needs-you.tsx
+msgid "Nothing has been published for {0}, so checks, incidents and this page are out of date."
+msgstr "Nothing has been published for {0}, so checks, incidents and this page are out of date."
+
+#: src/components/needs-you.tsx
+msgid "Nothing needs you right now."
+msgstr "Nothing needs you right now."
+
 #: src/components/day-dial.tsx
 #~ msgid "Nothing scheduled"
 #~ msgstr "Nothing scheduled"
@@ -2426,6 +2515,10 @@ msgstr "Open incidents from the maintenance engine's ledger, worst first."
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Open menu"
 msgstr "Open menu"
+
+#: src/components/day-dial.tsx
+msgid "open since"
+msgstr "open since"
 
 #: src/components/routes/ack.tsx
 msgid "Open the dashboard"
@@ -2671,8 +2764,8 @@ msgid "Problem open"
 msgstr "Problem open"
 
 #: src/components/day-dial.tsx
-msgid "Problems"
-msgstr "Problems"
+#~ msgid "Problems"
+#~ msgstr "Problems"
 
 #: src/components/live-panels.tsx
 msgid "Process"
@@ -3051,6 +3144,10 @@ msgstr "Security: {securityCount}"
 msgid "See <0>notification settings</0> to configure how you receive alerts."
 msgstr "See <0>notification settings</0> to configure how you receive alerts."
 
+#: src/components/needs-you.tsx
+msgid "See the delivery log on the Maintenance page."
+msgstr "See the delivery log on the Maintenance page."
+
 #: src/components/routes/network.tsx
 msgid "Seen"
 msgstr "Seen"
@@ -3172,9 +3269,15 @@ msgid "Severity"
 msgstr "Severity"
 
 #. placeholder {0}: Math.min(40, filtered.length - limit)
+#. placeholder {0}: needs.length - SHOWN
+#: src/components/needs-you.tsx
 #: src/components/routes/registry.tsx
 msgid "Show {0} more"
 msgstr "Show {0} more"
+
+#: src/components/needs-you.tsx
+msgid "Show fewer"
+msgstr "Show fewer"
 
 #: src/components/logs-display.tsx
 #: src/components/logs-display.tsx
@@ -3225,8 +3328,8 @@ msgid "Some sources are stale: {0} — data may be incomplete"
 msgstr "Some sources are stale: {0} — data may be incomplete"
 
 #: src/components/day-dial.tsx
-msgid "Something was broken (serious / moderate)"
-msgstr "Something was broken (serious / moderate)"
+#~ msgid "Something was broken (serious / moderate)"
+#~ msgstr "Something was broken (serious / moderate)"
 
 #: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/systems-table/systems-table.tsx
@@ -3442,9 +3545,21 @@ msgstr "Test heartbeat"
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
+#: src/components/needs-you.tsx
+msgid "The daily alert budget ({budget}) ran out, so later alerts were logged but not sent."
+msgstr "The daily alert budget ({budget}) ran out, so later alerts were logged but not sent."
+
+#: src/components/needs-you.tsx
+msgid "The daily alert budget ran out, so later alerts were logged but not sent."
+msgstr "The daily alert budget ran out, so later alerts were logged but not sent."
+
 #: src/components/routes/maintenance.tsx
 msgid "The healer has not reported recently, so this may be out of date."
 msgstr "The healer has not reported recently, so this may be out of date."
+
+#: src/components/needs-you.tsx
+msgid "The last {leg} delivery failed, so you may not be paged."
+msgstr "The last {leg} delivery failed, so you may not be paged."
 
 #: src/components/day-dial.tsx
 msgid "The last 24 hours"
@@ -3457,6 +3572,10 @@ msgstr "The last 24 hours on a clock"
 #: src/components/routes/live.tsx
 #~ msgid "The live monitor has not published yet."
 #~ msgstr "The live monitor has not published yet."
+
+#: src/components/needs-you.tsx
+msgid "The maintenance engine has stopped reporting"
+msgstr "The maintenance engine has stopped reporting"
 
 #: src/components/routes/health.tsx
 msgid "The monitoring pipeline's own verdict — whether the checks are actually running."
@@ -3485,6 +3604,14 @@ msgstr "The security check has not reported in over 12 hours, so this may be out
 #: src/components/login/forgot-pass-form.tsx
 msgid "Then log into the backend and reset your user account password in the users table."
 msgstr "Then log into the backend and reset your user account password in the users table."
+
+#: src/components/needs-you.tsx
+msgid "They go out when the next delivery window opens."
+msgstr "They go out when the next delivery window opens."
+
+#: src/components/day-dial.tsx
+msgid "Thin inner line: a problem carried over from earlier days"
+msgstr "Thin inner line: a problem carried over from earlier days"
 
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "This action cannot be undone. This will permanently delete all current records for {name} from the database."

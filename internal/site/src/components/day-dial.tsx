@@ -135,7 +135,18 @@ function cluster<T extends { angle: number }>(items: T[], gap = 30): T[][] {
 	return out
 }
 
-type Span = { key: string; t0: number; t1: number; color: string; title: string; open?: boolean; sev?: string }
+type Span = {
+	key: string
+	t0: number
+	t1: number
+	color: string
+	title: string
+	open?: boolean
+	sev?: string
+	/** began before the 24 h window: drawn on the thin inner line, not the main ring */
+	carried?: boolean
+	began?: number
+}
 type Pin = { key: string; ts: number; kind: "fix" | "reboot"; title: string; detail: string }
 type Hour = { t: number; cpu: number; temp: number | null }
 type DayModel = {
@@ -145,7 +156,10 @@ type DayModel = {
 	pins: Pin[]
 	hours: Hour[]
 	healthySince: number | null
+	/** serious problems open now that began inside the window */
 	open: Incident[]
+	/** serious problems open now that were carried over from earlier days */
+	carriedOpen: Incident[]
 }
 
 const Dial = memo(function Dial({ m, now, compact }: { m: DayModel; now: number; compact: boolean }) {
@@ -248,7 +262,8 @@ const Dial = memo(function Dial({ m, now, compact }: { m: DayModel; now: number;
 
 			{/* the track, then when things were broken */}
 			<circle cx={C} cy={C} r={R_TRACK} fill="none" stroke="var(--dial-track)" strokeWidth={TRACK_W} />
-			{[...m.incidents]
+			{m.incidents
+				.filter((s) => !s.carried)
 				.sort((a, b) => (b.sev ?? "").localeCompare(a.sev ?? ""))
 				.map((s) => (
 					<path
@@ -281,6 +296,26 @@ const Dial = memo(function Dial({ m, now, compact }: { m: DayModel; now: number;
 			{/* face */}
 			<circle cx={C} cy={C} r={R_FACE} fill="url(#dd-face)" />
 			<circle cx={C} cy={C} r={R_FACE} fill="none" stroke="var(--dial-line)" strokeWidth="1" />
+
+			{/* carried over from earlier days: thin inner lanes, one per problem, so a problem that has
+			    been open for days does not paint over the shape of today */}
+			{m.incidents
+				.filter((s) => s.carried)
+				.map((s, k) => (
+					<path
+						key={`c-${s.key}`}
+						d={arcSpan(R_TRACK - TRACK_W / 2 - 5 - k * 5, s.t0, s.t1)}
+						fill="none"
+						stroke={s.color}
+						strokeOpacity="0.85"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<title>
+							{`${s.title} · ${t`open since`} ${new Date((s.began ?? s.t0) * 1000).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}${s.open ? "" : ` · ${t`cleared`} ${clock(s.t1)}`}`}
+						</title>
+					</path>
+				))}
 
 			{/* healthy streak: from the last serious problem up to now */}
 			{m.healthySince !== null && (
@@ -368,7 +403,11 @@ export const DayDial = memo(function DayDial() {
 	const autofix = useMaintenanceFile<{ events?: FixEvent[] }>("autofix.json")
 	const pressure = useMaintenanceFile<{ spikes?: Spike[] }>("pressure.json")
 	const metrics = useMaintenanceFile<{ series?: Record<string, (number | null)[]> }>("metrics.json")
-	const notes = useMaintenanceFile<{ counts?: Record<string, Record<string, number>> }>("notifications.json")
+	const notes = useMaintenanceFile<{
+		counts?: Record<string, Record<string, number>>
+		legs?: Record<string, { broken?: boolean }>
+		recent?: { ts?: number; skipped?: string }[]
+	}>("notifications.json")
 	const schedule = useMaintenanceFile<{ timers?: Timer[] }>("schedule.json")
 	const routine = useMaintenanceFile<{ timezone?: string }>("routine.json")
 	const overview = useMaintenanceFile<Overview>("overview.json")
@@ -396,7 +435,11 @@ export const DayDial = memo(function DayDial() {
 				title: i.title ?? "",
 				open: isOpen(i),
 				sev: i.severity,
+				carried: (i.since as number) < start,
+				began: i.since as number,
 			}))
+			// a carried-over minor notice is noise; only serious ones earn the inner line
+			.filter((sp) => !sp.carried || SERIOUS.has(sp.sev ?? ""))
 
 		const spikes: Span[] = (pressure?.spikes ?? [])
 			.filter((s) => typeof s.t === "number")
@@ -440,14 +483,20 @@ export const DayDial = memo(function DayDial() {
 			.filter((h) => typeof h.t === "number" && h.t + 3600 > start && h.t < now)
 
 		const serious = all.filter((i) => SERIOUS.has(i.severity ?? ""))
-		const open = serious
-			.filter(isOpen)
-			.sort((a, b) => (a.severity ?? "").localeCompare(b.severity ?? "") || (a.since ?? 0) - (b.since ?? 0))
-		const lastEnd = serious.reduce<number | null>((mx, i) => Math.max(mx ?? 0, endOf(i)), null)
+		const bySeverity = (a: Incident, b: Incident) =>
+			(a.severity ?? "").localeCompare(b.severity ?? "") || (a.since ?? 0) - (b.since ?? 0)
+		const carriedNow = (i: Incident) => isOpen(i) && (i.since ?? now) < start
+		const open = serious.filter((i) => isOpen(i) && !carriedNow(i)).sort(bySeverity)
+		const carriedOpen = serious.filter(carriedNow).sort(bySeverity)
+		// the streak counts days without a NEW serious problem: one still open from earlier days does
+		// not hold it at zero forever (it is called out separately), but one that ended does reset it
+		const lastEnd = serious
+			.filter((i) => !carriedNow(i))
+			.reduce<number | null>((mx, i) => Math.max(mx ?? 0, endOf(i)), null)
 		// with no serious incident on record, the streak runs back to the start of the data we hold
 		const healthySince = open.length ? null : (lastEnd ?? start)
 
-		return { start, incidents, spikes, pins, hours, healthySince, open }
+		return { start, incidents, spikes, pins, hours, healthySince, open, carriedOpen }
 	}, [incFile, autofix, pressure, metrics, overview, now, t])
 
 	const rows: Row[] = useMemo(() => {
@@ -512,7 +561,12 @@ export const DayDial = memo(function DayDial() {
 
 	const minor = m.incidents.filter((s) => s.sev === "sev3").length
 	const alerts = notes?.counts?.["24h"]?.sent ?? 0
-	const alertsFailed = notes?.counts?.["24h"]?.failed ?? 0
+	// "failed" in the counts also includes alerts skipped on purpose (budget, quiet hours), so it is
+	// not a delivery failure; a broken channel is legs[].broken, and the budget skips are listed apart
+	const alertsHeld = (notes?.recent ?? []).filter((r) => r.ts && now - r.ts <= DAY_S && r.skipped === "budget").length
+	const brokenLegs = Object.entries(notes?.legs ?? {})
+		.filter(([, l]) => l.broken)
+		.map(([k]) => k)
 	const tempPeak = m.hours.reduce<number | null>((mx, h) => (h.temp != null ? Math.max(mx ?? 0, h.temp) : mx), null)
 	const nextJob = (schedule?.timers ?? [])
 		.filter((x) => x.next && x.next > now && !(x.last && x.next - x.last < FREQUENT_S))
@@ -565,8 +619,13 @@ export const DayDial = memo(function DayDial() {
 									</>
 								) : (
 									<>
-										<div className="eyebrow !tracking-[0.25em] text-[0.6rem] sm:text-[0.7rem]">
-											<Trans>Healthy for</Trans>
+										<div
+											className={cn(
+												"eyebrow !tracking-[0.25em] text-[0.6rem] sm:text-[0.7rem]",
+												m.carriedOpen.length && "!text-amber-400"
+											)}
+										>
+											{m.carriedOpen.length ? <Trans>No new problems for</Trans> : <Trans>Healthy for</Trans>}
 										</div>
 										<div className="numeral text-[2.4rem] sm:text-6xl leading-none my-1 sm:my-2">
 											{span(now - (m.healthySince ?? now))}
@@ -580,6 +639,13 @@ export const DayDial = memo(function DayDial() {
 												<Trans>no serious problems</Trans>
 											)}
 										</div>
+										{m.carriedOpen.length ? (
+											<div className="mt-1 text-xs text-amber-400/90">
+												{m.carriedOpen.length === 1
+													? t`1 long-running problem still open`
+													: t`${m.carriedOpen.length} long-running problems still open`}
+											</div>
+										) : null}
 									</>
 								)}
 							</div>
@@ -620,7 +686,7 @@ export const DayDial = memo(function DayDial() {
 					<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
 						{[
 							[t`Auto-fixes`, String(m.pins.filter((p) => p.kind === "fix").length)],
-							[t`Problems`, String(m.incidents.filter((s) => SERIOUS.has(s.sev ?? "")).length)],
+							[t`New problems`, String(m.incidents.filter((s) => !s.carried && SERIOUS.has(s.sev ?? "")).length)],
 							[t`Load spikes`, String(m.spikes.length)],
 							[
 								tempPeak != null ? t`CPU temp peak` : t`Alerts sent`,
@@ -689,9 +755,14 @@ export const DayDial = memo(function DayDial() {
 								{alerts} <Trans>alerts sent</Trans>
 							</span>
 						) : null}
-						{alertsFailed ? (
+						{alertsHeld ? (
+							<span className="text-amber-400">
+								{alertsHeld} <Trans>held back by the daily budget</Trans>
+							</span>
+						) : null}
+						{brokenLegs.length ? (
 							<span className="text-red-400">
-								{alertsFailed} <Trans>alerts failed to send</Trans>
+								<Trans>Delivery failing:</Trans> {brokenLegs.join(", ")}
 							</span>
 						) : null}
 						{nextJob?.next ? (
@@ -707,7 +778,7 @@ export const DayDial = memo(function DayDial() {
 						<span className="inline-flex items-center gap-2">
 							<span className="block h-2.5 w-4 rounded-sm bg-red-500/85" />
 							<span className="block h-1.5 w-4 rounded-sm bg-amber-500/80" />
-							<Trans>Something was broken (serious / moderate)</Trans>
+							<Trans>A problem that started in these 24 h (serious / moderate)</Trans>
 						</span>
 						<span className="inline-flex items-center gap-2">
 							<span className="block h-3 w-2 rounded-full bg-cream" />
@@ -730,6 +801,10 @@ export const DayDial = memo(function DayDial() {
 						<span className="inline-flex items-center gap-2">
 							<span className="block h-1.5 w-4 rounded-full bg-blue-400/40" />
 							<Trans>Minor notice</Trans>
+						</span>
+						<span className="inline-flex items-center gap-2">
+							<span className="block h-0.5 w-4 rounded-full bg-amber-500" />
+							<Trans>Thin inner line: a problem carried over from earlier days</Trans>
 						</span>
 					</div>
 				</div>

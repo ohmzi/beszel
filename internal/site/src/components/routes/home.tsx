@@ -5,6 +5,7 @@ import SystemsTable from "@/components/systems-table/systems-table"
 import SystemDetail from "@/components/routes/system"
 import { LivePanels } from "@/components/live-panels"
 import { DayDial } from "@/components/day-dial"
+import { NeedsYou } from "@/components/needs-you"
 import { FooterRepoLink } from "@/components/footer-repo-link"
 import { $systems } from "@/lib/stores"
 
@@ -22,6 +23,7 @@ export default memo(() => {
 	if (solo) {
 		return (
 			<>
+				<NeedsYou />
 				<DayDial />
 				<SystemDetail id={solo.id} />
 				<LivePanels />
@@ -34,6 +36,7 @@ export default memo(() => {
 
 	return (
 		<>
+			<NeedsYou />
 			<DayDial />
 			<Suspense>
 				<SystemsTable />

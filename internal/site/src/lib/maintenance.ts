@@ -9,7 +9,9 @@ export function useMaintenanceFile<T = unknown>(name: string): T | null {
 		let live = true
 		const load = () =>
 			pb
-				.send<T>(`/api/beszel/maintenance/file?name=${encodeURIComponent(name)}`, { method: "GET" })
+				// requestKey: null turns off PocketBase's auto-cancel: two components reading the same file at
+				// once (e.g. the home dial and the Needs-you card) would otherwise cancel each other every poll
+				.send<T>(`/api/beszel/maintenance/file?name=${encodeURIComponent(name)}`, { method: "GET", requestKey: null })
 				.then((d) => live && setData(d))
 				.catch(() => {})
 		load()
@@ -27,7 +29,7 @@ export function useMaintenanceReport<T = unknown>(id: string): T | null {
 	const [data, setData] = useState<T | null>(null)
 	useEffect(() => {
 		let live = true
-		pb.send<T>(`/api/beszel/maintenance/report?id=${encodeURIComponent(id)}`, { method: "GET" })
+		pb.send<T>(`/api/beszel/maintenance/report?id=${encodeURIComponent(id)}`, { method: "GET", requestKey: null })
 			.then((d) => live && setData(d))
 			.catch(() => {})
 		return () => {
