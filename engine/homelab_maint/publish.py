@@ -34,7 +34,7 @@ Markdown scrubbed line by line with traceback blocks dropped):
   reports/index.json  see below
   self.json           tasks.self_health.export()     health of the monitoring pipeline itself (SPEC6 S6): runner -> publish -> website, tick, live, registry
   network.json        netwatch.export.build_network() Network Watch: directions, talkers, services, open findings, blocks, sign-ins (512 KB cap)
-  web.json            netwatch.weblog.build_web()   home.ohmz.cloud access log: recent public requests, DB-IP city/ASN, device/browser/OS, target-company matches
+  web.json            netwatch.weblog.build_web()   ohmz.cloud access log: origin nginx logs + Cloudflare edge rows for every host, DB-IP city/ASN, device/browser/OS, you/stranger/blocked tags
   rules.json          registry.write_public()        what the script does: every rule of the registry, last evaluated / triggered (SPEC6 S5; 700 KB cap of its own)
   rules-history.json  the `history` of rules.json    the registry's recent changes as a file of its own: {schema, generated_at, registry_hash, history: [newest first]}
   manifest.json       registry.write_public()        schema + generated_at of every public file, runner version, registry hash: written LAST
@@ -1444,7 +1444,7 @@ def build_network_json(run: _Run):
 
 
 def build_web_json(run: _Run):
-    """web.json (home.ohmz.cloud access log, netwatch/weblog.py). Recent public requests, enriched with DB-IP city/ASN."""
+    """web.json (ohmz.cloud access log, netwatch/weblog.py). Origin logs and Cloudflare edge rows for every host, enriched with DB-IP city/ASN."""
     from .netwatch import weblog
     doc = weblog.build_web(run.now)
     _write_atomic(run.pub / "web.json", _dump(doc))

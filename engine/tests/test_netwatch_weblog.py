@@ -1,7 +1,13 @@
-"""Tests for the home.ohmz.cloud access-log export: parsing, filtering, UA parsing and network enrichment."""
+"""Tests for the ohmz.cloud access-log export: parsing, filtering, UA parsing, network enrichment, Cloudflare rows and tags."""
 import conftest  # noqa: F401  (points HOMELAB_MAINT_* at tmp dirs before homelab_maint.core is imported)
 
-from homelab_maint.netwatch import weblog
+import sqlite3
+
+from homelab_maint.netwatch import store, weblog
+
+HOME = "home.ohmz.cloud"
+CFG = {"web_origins": {HOME: "omar-iqbal", "aipublic.ohmz.cloud": "owui-public-gate"},
+       "signin": {"hosts": ["tday.ohmz.cloud", "maintainer.ohmzhomelab.ca"]}}
 
 NOW = 1798761600 + 1234
 LINE = (
@@ -13,6 +19,7 @@ LINE2 = (
     '1.1.1.1 - - [21/Oct/2026:12:49:04 -0400] "GET / HTTP/1.1" 200 15379 '
     '"-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0 Safari/537.36" "1.1.1.1"'
 )
+LINE_NOW = 1793033400  # 2026-10-21 17:30 UTC: the lines above are inside its 7-day window
 PROBE = (
     '192.168.0.1 - - [21/Oct/2026:12:49:00 -0400] "GET / HTTP/1.1" 200 70264 '
     '"-" "homelab-maint-probe/1" "-"'
@@ -51,10 +58,12 @@ class FakeGeo:
 
 
 def test_build_web_filters_probes_and_enriches():
-    doc = weblog.build_web(now=NOW, logs=[PROBE, LINE, LINE2], geo=FakeGeo())
+    doc = weblog.build_web(now=LINE_NOW, logs={HOME: [PROBE, LINE, LINE2]}, geo=FakeGeo(), db=_db(), cfg=CFG)
     assert doc["available"] is True
     assert len(doc["rows"]) == 2
     assert doc["rows"][0]["ip"] == "1.1.1.1"
+    assert doc["rows"][0]["host"] == HOME
+    assert doc["rows"][0]["source"] == "log"
     assert doc["rows"][0]["browser"] == "Chrome"
     assert doc["rows"][0]["city"] == "San Francisco"
     assert doc["rows"][0]["org"] == "Cloudflare, Inc."
@@ -64,7 +73,97 @@ def test_build_web_filters_probes_and_enriches():
 
 
 def test_build_web_empty_is_unavailable():
-    doc = weblog.build_web(now=NOW, logs=[PROBE], geo=FakeGeo())
+    doc = weblog.build_web(now=LINE_NOW, logs={HOME: [PROBE]}, geo=FakeGeo(), db=_db(), cfg=CFG)
     assert doc["available"] is False
     assert doc["rows"] == []
-    assert doc["sources"]["nginx"]["status"] == "empty"
+    assert doc["sources"]["logs"][HOME]["status"] == "empty"
+    assert doc["sources"]["cloudflare"]["status"] == "empty"
+
+
+# NOW is 2027-01-01 00:20:34 UTC; the log lines above are in October 2026, outside the 7-day window, so the newer tests use
+# lines stamped near NOW.
+RECENT = NOW - 600
+HOUR = (int(NOW) // 3600) * 3600
+
+
+def _nginx(ip, path, ua="Mozilla/5.0 (Windows NT 10.0) Chrome/154.0", xff="-", ts=RECENT):
+    stamp = weblog.datetime.fromtimestamp(ts, weblog.datetime.now().astimezone().tzinfo).strftime(weblog._TIME)
+    return f'{ip} - - [{stamp}] "GET {path} HTTP/1.1" 200 10 "-" "{ua}" "{xff}"'
+
+
+def _db(edge=(), events=(), signins=()):
+    db = sqlite3.connect(":memory:")
+    db.executescript(store._SCHEMA)
+    db.executemany("INSERT INTO edge VALUES (?, 'z', ?, ?, 'US', 0, ?, ?, ?, 100)", edge)
+    db.executemany("INSERT INTO events (ts, kind, src, dst, dport, detail) VALUES (?, 'cf_security', ?, ?, 443, ?)", events)
+    db.executemany("INSERT INTO signins VALUES (?, 'edge:tday.ohmz.cloud', ?)", signins)
+    return db
+
+
+def test_client_ip_takes_the_appended_forwarded_entry():
+    bridge = weblog.parse_line(_nginx("172.16.240.1", "/", xff="6.6.6.6, 9.9.9.9"))
+    assert weblog.client_ip(bridge) == "9.9.9.9"         # Cloudflare appends the real client last; the first is client-chosen
+    direct = weblog.parse_line(_nginx("8.8.8.8", "/", xff="9.9.9.9"))
+    assert weblog.client_ip(direct) == "8.8.8.8"
+    lan = weblog.parse_line(_nginx("192.168.0.5", "/"))
+    assert weblog.client_ip(lan) == ""
+
+
+def test_cloudflare_rows_cover_hosts_without_a_log_and_merge_per_hour():
+    db = _db(edge=[
+        (HOUR, "tday.ohmz.cloud", "9.9.9.9", 200, "other", 3),
+        (HOUR, "tday.ohmz.cloud", "9.9.9.9", 404, "auth_login", 2),
+        (HOUR, "maintainer.ohmzhomelab.ca", "9.9.9.9", 200, "other", 5),   # another zone: left out
+        (HOUR - 30 * 86400, "tday.ohmz.cloud", "9.9.9.9", 200, "other", 1),   # older than the window
+    ])
+    doc = weblog.build_web(now=NOW, logs={HOME: []}, geo=FakeGeo(), db=db, cfg=CFG)
+    assert [(r["host"], r["source"], r["count"], r["status"], r["path"]) for r in doc["rows"]] == [
+        ("tday.ohmz.cloud", "cf", 5, 404, "auth_login,other")]
+    assert doc["rows"][0]["stranger"] is True
+    assert doc["sites"] == [{"host": "tday.ohmz.cloud", "private": True, "source": "cf", "requests": 5, "you": 0,
+                             "visitors": 1, "strangers": 1, "blocked": 0, "last": HOUR}]
+    assert doc["private"] == ["tday.ohmz.cloud"]
+
+
+def test_a_host_with_a_log_keeps_cloudflare_rows_only_before_the_log_starts():
+    old = HOUR - 3 * 86400
+    db = _db(edge=[(HOUR, HOME, "8.8.8.8", 200, "other", 1), (old, HOME, "1.1.1.1", 200, "other", 4)])
+    doc = weblog.build_web(now=NOW, logs={HOME: [_nginx("8.8.8.8", "/cv")]}, geo=FakeGeo(), db=db, cfg=CFG)
+    assert [(r["source"], r["ip"], r["count"]) for r in doc["rows"]] == [("log", "8.8.8.8", 1), ("cf", "1.1.1.1", 4)]
+    assert doc["sites"][0]["source"] == "log"
+    assert doc["sites"][0]["requests"] == 5
+
+
+def test_you_stranger_and_blocked_tags():
+    me_v6 = "2600:4040:707d:e00::1"
+    db = _db(
+        edge=[(HOUR, "tday.ohmz.cloud", "2600:4040:707d:e00:abcd::9", 200, "auth_api", 7),
+              (HOUR, "tday.ohmz.cloud", "5.5.5.5", 403, "auth_login", 1)],
+        events=[(RECENT, "5.5.5.5", "tday.ohmz.cloud", "block/firewallManaged"),
+                (RECENT, "5.5.5.5", "tday.ohmz.cloud", "link_maze_injected/linkMaze"),   # not a block
+                (RECENT, "5.5.5.5", "drive.ohmzhomelab.ca", "block/firewallManaged")],   # another zone
+        signins=[(me_v6, NOW - 86400)],
+    )
+    doc = weblog.build_web(now=NOW, logs={HOME: []}, geo=FakeGeo(), db=db, cfg=CFG)
+    by_ip = {r["ip"]: r for r in doc["rows"]}
+    mine = by_ip["2600:4040:707d:e00:abcd::9"]                        # same /64 as the sign-in
+    assert (mine["you"], mine["stranger"], mine["blocked"]) == (True, False, 0)
+    other = by_ip["5.5.5.5"]
+    assert (other["you"], other["stranger"], other["blocked"]) == (False, True, 1)
+    site = doc["sites"][0]
+    assert (site["requests"], site["you"], site["visitors"], site["strangers"], site["blocked"]) == (8, 7, 1, 1, 1)
+
+
+def test_rows_are_capped_but_site_totals_are_not(monkeypatch):
+    monkeypatch.setattr(weblog, "ROWS_MAX", 2)
+    db = _db(edge=[(HOUR - h * 3600, "sure-demo.ohmz.cloud", "9.9.9.9", 200, "other", 1) for h in range(5)])
+    doc = weblog.build_web(now=NOW, logs={HOME: []}, geo=FakeGeo(), db=db, cfg=CFG)
+    assert len(doc["rows"]) == 2
+    assert doc["total"] == 5
+    assert doc["sites"][0]["requests"] == 5
+
+
+def test_no_store_still_publishes_the_logs():
+    doc = weblog.build_web(now=NOW, logs={HOME: [_nginx("8.8.8.8", "/")]}, geo=FakeGeo(), cfg=CFG)
+    assert doc["available"] is True
+    assert doc["sources"]["cloudflare"]["status"] == "missing"

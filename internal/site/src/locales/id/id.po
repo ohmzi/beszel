@@ -33,6 +33,11 @@ msgstr ""
 msgid "{0, plural, one {# open incident} other {# open incidents}}"
 msgstr ""
 
+#. placeholder {0}: r.count ?? 0
+#: src/components/routes/web.tsx
+msgid "{0, plural, one {×# request} other {×# requests}}"
+msgstr ""
+
 #. placeholder {0}: leg.toUpperCase()
 #: src/components/needs-you.tsx
 msgid "{0} alerts are not getting through"
@@ -140,6 +145,10 @@ msgstr ""
 #: src/components/needs-you.tsx
 msgid "{waiting} pages waiting to send"
 msgstr ""
+
+#: src/components/routes/web.tsx
+#~ msgid "×{0} requests"
+#~ msgstr ""
 
 #: src/lib/utils.ts
 msgid "1 hour"
@@ -403,6 +412,10 @@ msgstr ""
 msgid "All rules"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "All sites"
+msgstr ""
+
 #: src/components/alerts/alerts-sheet.tsx
 #: src/components/command-palette.tsx
 #: src/components/routes/settings/quiet-hours.tsx
@@ -414,6 +427,10 @@ msgstr "Semua Sistem"
 #: src/components/day-dial.tsx
 #~ msgid "Always running:"
 #~ msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "API"
+msgstr ""
 
 #: src/components/routes/network.tsx
 msgid "applied"
@@ -606,6 +623,11 @@ msgstr ""
 #. placeholder {0}: finding.src ?? ""
 #: src/components/routes/network.tsx
 msgid "Block {0}"
+msgstr ""
+
+#. placeholder {0}: r.blocked
+#: src/components/routes/web.tsx
+msgid "Blocked ×{0}"
 msgstr ""
 
 #: src/components/routes/network.tsx
@@ -845,6 +867,10 @@ msgstr "Klik pada sistem untuk melihat informasi lebih banyak."
 #: src/components/ui/input-copy.tsx
 msgid "Click to copy"
 msgstr "Klik untuk menyalin"
+
+#: src/components/routes/web.tsx
+msgid "Cloudflare"
+msgstr ""
 
 #: src/components/routes/system/charts/network-totals.tsx
 msgid "collecting…"
@@ -1394,6 +1420,10 @@ msgstr ""
 msgid "Every maintenance check, problems first."
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "Every ohmz.cloud site over the last {days} days, newest first. Apps that keep an access log show each request; the rest show Cloudflare's hourly totals. Server-side only; no client-side tracker or cookie."
+msgstr ""
+
 #: src/components/routes/registry.tsx
 #: src/components/routes/registry.tsx
 msgid "Every rule the script runs under, read-only."
@@ -1704,13 +1734,17 @@ msgstr "Heartbeat berhasil dikirim"
 msgid "held back by the daily budget"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "Hide my own visits"
+msgstr ""
+
 #: src/components/logs-display.tsx
 msgid "Hide timestamps"
 msgstr "Sembunyikan stempel waktu"
 
 #: src/components/routes/web.tsx
-msgid "home.ohmz.cloud access, newest first. Server-side nginx logs only; no client-side tracker or cookie."
-msgstr ""
+#~ msgid "home.ohmz.cloud access, newest first. Server-side nginx logs only; no client-side tracker or cookie."
+#~ msgstr ""
 
 #: src/components/add-system.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
@@ -1853,6 +1887,10 @@ msgstr ""
 
 #: src/components/pipeline-strip.tsx
 msgid "Last publish"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Last published"
 msgstr ""
 
 #: src/components/routes/checks.tsx
@@ -2211,6 +2249,10 @@ msgstr "Trafik jaringan antarmuka publik"
 msgid "Network unit"
 msgstr "Unit jaringan"
 
+#: src/components/routes/web.tsx
+msgid "Networks shown"
+msgstr ""
+
 #: src/components/routes/network.tsx
 msgid "never block"
 msgstr ""
@@ -2323,8 +2365,12 @@ msgid "No open incidents."
 msgstr ""
 
 #: src/components/routes/web.tsx
-msgid "No public requests have reached the origin yet."
+msgid "No public requests have reached ohmz.cloud yet."
 msgstr ""
+
+#: src/components/routes/web.tsx
+#~ msgid "No public requests have reached the origin yet."
+#~ msgstr ""
 
 #: src/components/routes/reports.tsx
 msgid "No reports yet."
@@ -2388,9 +2434,14 @@ msgstr "Target tidak ditemukan."
 #~ msgid "No timers due."
 #~ msgstr ""
 
+#. placeholder {0}: errors.join("; ")
 #: src/components/routes/web.tsx
-msgid "No website log yet. {error}"
+msgid "No website log yet. {0}"
 msgstr ""
+
+#: src/components/routes/web.tsx
+#~ msgid "No website log yet. {error}"
+#~ msgstr ""
 
 #: src/components/routes/network.tsx
 msgid "none"
@@ -2432,6 +2483,10 @@ msgstr ""
 #: src/components/day-dial.tsx
 #~ msgid "Nothing scheduled"
 #~ msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Nothing to show for this site with the current filter."
+msgstr ""
 
 #: src/components/command-palette.tsx
 #: src/components/routes/maintenance.tsx
@@ -2537,9 +2592,14 @@ msgstr "Opsional. Default ke resolver sistem milik agen."
 msgid "Or continue with"
 msgstr "Atau lanjutkan dengan"
 
+#: src/components/routes/web.tsx
+msgid "origin log"
+msgstr ""
+
 #. Package version
 #: src/components/routes/system/cpu-sheet.tsx
 #: src/components/routes/system/package-updates-table.tsx
+#: src/components/routes/web.tsx
 msgid "Other"
 msgstr "Lainnya"
 
@@ -2932,6 +2992,7 @@ msgid "Requested. The runner applies it within a minute."
 msgstr ""
 
 #: src/components/routes/network.tsx
+#: src/components/routes/web.tsx
 msgid "Requests"
 msgstr ""
 
@@ -3293,6 +3354,14 @@ msgstr "Tampilkan stempel waktu"
 msgid "Sign in"
 msgstr "Masuk"
 
+#: src/components/routes/web.tsx
+msgid "sign-in"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Sign-in"
+msgstr ""
+
 #: src/components/routes/system/charts/wifi-chart.tsx
 msgid "Signal strength of connected Wi-Fi interfaces"
 msgstr "Kekuatan sinyal antarmuka Wi-Fi yang terhubung"
@@ -3317,6 +3386,11 @@ msgstr ""
 #: src/components/routes/system/charts/network-totals.tsx
 #: src/components/routes/system/charts/network-totals.tsx
 msgid "Since data (up to 30 days)"
+msgstr ""
+
+#: src/components/routes/web.tsx
+#: src/components/routes/web.tsx
+msgid "Site"
 msgstr ""
 
 #: src/components/routes/capacity.tsx
@@ -3392,6 +3466,14 @@ msgstr ""
 
 #: src/components/routes/capacity.tsx
 msgid "Storage headroom and how soon each mount fills at the current rate."
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Stranger"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Strangers on sign-in apps"
 msgstr ""
 
 #: src/components/systemd-table/systemd-table-columns.tsx
@@ -3550,6 +3632,10 @@ msgstr "Tes heartbeat"
 msgid "Test notification sent"
 msgstr "Notifikasi tes dikirim"
 
+#: src/components/routes/web.tsx
+msgid "that hour"
+msgstr ""
+
 #: src/components/needs-you.tsx
 msgid "The daily alert budget ({budget}) ran out, so later alerts were logged but not sent."
 msgstr ""
@@ -3604,6 +3690,12 @@ msgstr ""
 
 #: src/components/routes/maintenance.tsx
 msgid "The security check has not reported in over 12 hours, so this may be out of date."
+msgstr ""
+
+#. placeholder {0}: web.rows?.length
+#. placeholder {1}: web.total
+#: src/components/routes/web.tsx
+msgid "The table holds the newest {0} of {1} rows; the counts above cover all of them."
 msgstr ""
 
 #: src/components/login/forgot-pass-form.tsx
@@ -4023,6 +4115,10 @@ msgstr "Lihat 200 peringatan terbaru anda."
 msgid "Visible Fields"
 msgstr "Metrik yang Terlihat"
 
+#: src/components/routes/web.tsx
+msgid "Visitors (not you)"
+msgstr ""
+
 #: src/components/routes/system/chart-card.tsx
 msgid "Waiting for enough records to display"
 msgstr "Menunggu cukup record untuk ditampilkan"
@@ -4182,6 +4278,10 @@ msgstr "Konfigurasi YAML"
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Yes"
 msgstr "Ya"
+
+#: src/components/routes/web.tsx
+msgid "You"
+msgstr ""
 
 #: src/components/routes/settings/layout.tsx
 msgid "Your user settings have been updated."
