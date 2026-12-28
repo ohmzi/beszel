@@ -2,7 +2,8 @@
 
 Two parts. The hard ranges (entities.HARD_RANGES) are never overridable. A sign-in is an address that signed in successfully
 in the last 30 days, from one of three sources:
-- edge: a 2xx answer on an `auth_api` path class from a host listed in [netwatch.signin] hosts
+- edge: a 2xx answer (not 204) on an `auth_session` path class from a host listed in [netwatch.signin] hosts. That class names only
+  paths that refuse without a login; many `/api/` paths (a ping, a public config) answer anyone and prove nothing
 - sshd: an `auth_ok` event from the journal
 - plex: a player address on the local Plex server's /status/sessions that is a global (internet) address
 
@@ -22,7 +23,8 @@ from homelab_maint.netwatch import entities, plex, store
 SIGNIN_S = 30 * 86400          # a sign-in protects its address for 30 days from its last_seen
 EDGE_BUCKET_S = 3600           # an edge row is an hour of requests: its last request is somewhere inside that hour
 SINCE_DEFAULT_S = 3600         # the first read looks back this far
-AUTH_CLASS = "auth_api"        # the path class whose 2xx proves a signed-in session on the listed hosts
+AUTH_CLASS = "auth_session"    # the path class whose 2xx proves a signed-in session on the listed hosts
+NO_CONTENT = 204               # a CORS preflight gets it without a login, and the edge data does not carry the method
 PLEX_SESSIONS_URL = "http://127.0.0.1:32400/status/sessions"
 PLEX_TIMEOUT_S = 5
 
@@ -67,7 +69,7 @@ def _signin_rows(db, now: float, cfg: dict, since: float, plex_sessions) -> list
         for bucket, host, client_ip, status, path_class in db.execute(
             "SELECT bucket, host, client_ip, status, path_class FROM edge WHERE bucket >= ?", (since - EDGE_BUCKET_S,)
         ):
-            if host in hosts and path_class == AUTH_CLASS and 200 <= status < 300:
+            if host in hosts and path_class == AUTH_CLASS and 200 <= status < 300 and status != NO_CONTENT:
                 rows.append((client_ip, f"edge:{host}", min(bucket + EDGE_BUCKET_S, now)))
     for ts, src in db.execute("SELECT ts, src FROM events WHERE kind = 'auth_ok' AND ts >= ?", (since,)):
         rows.append((src, "sshd", ts))

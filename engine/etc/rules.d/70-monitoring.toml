@@ -80,6 +80,14 @@ keep_days = 30
 [rule.params.path_classes]
 "^/api/auth/(login|sign-in)" = "auth_login"
 "^/(login|signin|auth/login|index\\.php/login|api/v1/auth/login)" = "auth_login"
+# auth_session: only paths that answer 401/403 without a login. A 2xx there makes the address trusted, so never add an open path.
+"^/api/users/me(/|$)" = "auth_session"
+"^/api/(memories|assets/bulk-upload-check)(/|$)" = "auth_session"
+"^/api/(todo|list|floaterList|completedTodo|preferences|app-settings)(/|$)" = "auth_session"
+"^/api/v1/(chats|users/me)(/|$)" = "auth_session"
+"^/api/(me|notebooks|Library/libraries)$" = "auth_session"
+"^/api/beszel/(info|getkey)$" = "auth_session"
+"^/remote\\.php/(webdav|dav/(files|calendars|addressbooks))(/|$)" = "auth_session"
 "^/api/" = "auth_api"
 "^/(ocs|remote\\.php)/" = "auth_api"
 "^/library/" = "auth_api"

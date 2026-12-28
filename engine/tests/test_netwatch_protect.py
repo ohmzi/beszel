@@ -29,7 +29,7 @@ def _edge(db, *rows):
     store.upsert_edge(db, list(rows))
 
 
-def _edge_row(status=200, path_class="auth_api", host="app.example.test", client_ip="198.51.100.20", bucket=BUCKET):
+def _edge_row(status=200, path_class="auth_session", host="app.example.test", client_ip="198.51.100.20", bucket=BUCKET):
     return EdgeRow(bucket=bucket, zone="zone1", host=host, client_ip=client_ip, country="US", asn=64500,
                    status=status, path_class=path_class, count=1, bytes=100)
 
@@ -92,6 +92,35 @@ def test_an_edge_200_on_another_host_or_path_class_is_no_sign_in(db):
     protect.record_signins(db, NOW, CFG)
     assert protect.protection("198.51.100.20", db, TOPO, NOW, CFG) is None
     assert protect.protection("198.51.100.21", db, TOPO, NOW, CFG) is None
+
+
+@pytest.mark.parametrize("path_class", ["auth_api", "auth_login"])
+def test_a_2xx_an_anonymous_visitor_can_get_is_no_sign_in(db, path_class):
+    # /api/server/ping and the like answer anyone: only a path that refuses without a login proves one.
+    _edge(db, _edge_row(path_class=path_class))
+    assert protect.record_signins(db, NOW, CFG) == 0
+
+
+def test_a_204_is_no_sign_in(db):
+    # A CORS preflight is answered 204 with no login, and the edge data does not carry the method.
+    _edge(db, _edge_row(status=204))
+    assert protect.record_signins(db, NOW, CFG) == 0
+
+
+@pytest.mark.parametrize("path, session", [
+    ("/api/users/me", True), ("/api/users/me/preferences", True), ("/api/todo", True), ("/api/v1/chats/", True),
+    ("/api/beszel/info", True), ("/remote.php/dav/files/me/a.txt", True),
+    ("/api/server/ping", False), ("/api/server/config", False), ("/api/config", False), ("/api/health", False),
+    ("/api/auth/csrf", False), ("/api/users/men", False), ("/api/collections/systems/records", False),
+    ("/api/albums/1", False), ("/ocs/v2.php/cloud/capabilities", False), ("/remote.php/dav/public-files/tok", False),
+])
+def test_the_shipped_path_classes_call_only_login_only_paths_a_session(path, session):
+    import re
+    import tomllib
+    from pathlib import Path
+    classes = tomllib.loads((Path(__file__).parent.parent / "etc/maint.toml").read_text())["netwatch"]["path_classes"]
+    first = next((name for rx, name in classes.items() if re.search(rx, path)), "other")
+    assert (first == protect.AUTH_CLASS) is session
 
 
 def test_a_2xx_landing_in_an_already_read_hour_is_recorded_on_the_next_run(db):
