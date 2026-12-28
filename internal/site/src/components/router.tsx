@@ -6,6 +6,7 @@ const routes = {
 	incidents: "/incidents",
 	network: "/network",
 	web: "/web",
+	web_homelab: "/web/homelab",
 	reports: "/reports",
 	report: "/reports/:id",
 	services: "/services",

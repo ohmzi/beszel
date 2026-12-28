@@ -33,7 +33,12 @@ msgstr ""
 msgid "{0, plural, one {# open incident} other {# open incidents}}"
 msgstr ""
 
-#. placeholder {0}: r.count ?? 0
+#. placeholder {0}: s.strangers
+#: src/components/routes/web.tsx
+msgid "{0, plural, one {# stranger} other {# strangers}}"
+msgstr ""
+
+#. placeholder {0}: count ?? 0
 #: src/components/routes/web.tsx
 msgid "{0, plural, one {×# request} other {×# requests}}"
 msgstr ""
@@ -48,11 +53,22 @@ msgstr ""
 msgid "{0} alerts held back today"
 msgstr ""
 
+#. placeholder {0}: fence.wide.hosts.join(", ")
+#. placeholder {1}: (fence.wide.countries ?? []).join(" · ")
+#: src/components/routes/web.tsx
+msgid "{0} also: {1}"
+msgstr ""
+
 #. placeholder {0}: newVersion.v
 #: src/components/footer-repo-link.tsx
 msgctxt "New version available"
 msgid "{0} available"
 msgstr "{0} 可用"
+
+#. placeholder {0}: s.blocked
+#: src/components/routes/web.tsx
+msgid "{0} blocked"
+msgstr ""
 
 #. placeholder {0}: m.carriedOpen.length
 #: src/components/day-dial.tsx
@@ -424,6 +440,10 @@ msgstr ""
 msgid "All Systems"
 msgstr "所有系統"
 
+#: src/components/routes/web.tsx
+msgid "Allowed:"
+msgstr ""
+
 #: src/components/day-dial.tsx
 #~ msgid "Always running:"
 #~ msgstr ""
@@ -438,6 +458,10 @@ msgstr ""
 
 #: src/components/routes/ack.tsx
 msgid "Applied"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Apps that keep an access log show each request; the rest show Cloudflare's hourly totals. Server-side only; no client-side tracker or cookie."
 msgstr ""
 
 #: src/components/systems-table/systems-table-columns.tsx
@@ -625,9 +649,18 @@ msgstr ""
 msgid "Block {0}"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "Blocked"
+msgstr ""
+
 #. placeholder {0}: r.blocked
 #: src/components/routes/web.tsx
 msgid "Blocked ×{0}"
+msgstr ""
+
+#. placeholder {0}: num(blocked.requests ?? 0)
+#: src/components/routes/web.tsx
+msgid "Blocked from elsewhere in the last day: {0} requests"
 msgstr ""
 
 #: src/components/routes/network.tsx
@@ -872,6 +905,10 @@ msgstr "點擊以複製"
 msgid "Cloudflare"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "Cloudflare, that hour"
+msgstr ""
+
 #: src/components/routes/system/charts/network-totals.tsx
 msgid "collecting…"
 msgstr ""
@@ -1016,6 +1053,14 @@ msgstr "核心"
 
 #: src/components/routes/network.tsx
 msgid "Country"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Country block needs a look"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Country block on"
 msgstr ""
 
 #: src/components/containers-table/containers-table-columns.tsx
@@ -1221,6 +1266,13 @@ msgstr "詳細資訊"
 msgid "Device"
 msgstr "裝置"
 
+#. placeholder {0}: (fence.host.ports ?? []).map((p) => `:${p}`).join(", ")
+#. placeholder {1}: (fence.host.countries ?? []).join(" · ")
+#. placeholder {2}: num(fence.host.drops ?? 0)
+#: src/components/routes/web.tsx
+msgid "Direct ports on this server (not through Cloudflare): {0} allowed from {1}; {2} connections dropped since the last reload."
+msgstr ""
+
 #: src/components/routes/registry.tsx
 msgid "Disabled"
 msgstr ""
@@ -1320,6 +1372,10 @@ msgstr ""
 msgid "Duration"
 msgstr "持續時間"
 
+#: src/components/routes/web.tsx
+msgid "Each row is Cloudflare's hourly total for one visitor on one site. Server-side only; no client-side tracker or cookie."
+msgstr ""
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/systems-table/systems-table-columns.tsx
@@ -1416,13 +1472,21 @@ msgstr ""
 msgid "evaluated in 24 h"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "Every {domain} site over the last {days} days, and the port on this server each one reaches."
+msgstr ""
+
 #: src/components/routes/checks.tsx
 msgid "Every maintenance check, problems first."
 msgstr ""
 
 #: src/components/routes/web.tsx
-msgid "Every ohmz.cloud site over the last {days} days, newest first. Apps that keep an access log show each request; the rest show Cloudflare's hourly totals. Server-side only; no client-side tracker or cookie."
-msgstr ""
+#~ msgid "Every ohmz.cloud site over the last {days} days, newest first."
+#~ msgstr ""
+
+#: src/components/routes/web.tsx
+#~ msgid "Every ohmz.cloud site over the last {days} days, newest first. Apps that keep an access log show each request; the rest show Cloudflare's hourly totals. Server-side only; no client-side tracker or cookie."
+#~ msgstr ""
 
 #: src/components/routes/registry.tsx
 #: src/components/routes/registry.tsx
@@ -1890,8 +1954,8 @@ msgid "Last publish"
 msgstr ""
 
 #: src/components/routes/web.tsx
-msgid "Last published"
-msgstr ""
+#~ msgid "Last published"
+#~ msgstr ""
 
 #: src/components/routes/checks.tsx
 #: src/components/routes/maintenance.tsx
@@ -1900,6 +1964,7 @@ msgid "Last run"
 msgstr ""
 
 #: src/components/routes/network.tsx
+#: src/components/routes/web.tsx
 msgid "Last seen"
 msgstr ""
 
@@ -1926,6 +1991,13 @@ msgstr ""
 
 #: src/components/routes/migration.tsx
 msgid "Legacy units retired one at a time; the rest observed until they are cut over."
+msgstr ""
+
+#. placeholder {0}: num(trusted.signin ?? 0)
+#. placeholder {1}: num(trusted.second ?? 0)
+#. placeholder {2}: num(trusted.allow ?? 0)
+#: src/components/routes/web.tsx
+msgid "Let in from anywhere: {0} signed-in addresses, {1} that DB-IP places in an allowed country, {2} from your config."
 msgstr ""
 
 #: src/components/routes/spikes.tsx
@@ -2365,8 +2437,12 @@ msgid "No open incidents."
 msgstr ""
 
 #: src/components/routes/web.tsx
-msgid "No public requests have reached ohmz.cloud yet."
+msgid "No public requests have reached {domain} yet."
 msgstr ""
+
+#: src/components/routes/web.tsx
+#~ msgid "No public requests have reached ohmz.cloud yet."
+#~ msgstr ""
 
 #: src/components/routes/web.tsx
 #~ msgid "No public requests have reached the origin yet."
@@ -2459,6 +2535,10 @@ msgstr ""
 msgid "not in config"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "not on this tunnel"
+msgstr ""
+
 #: src/components/routes/checks.tsx
 msgid "not run yet"
 msgstr ""
@@ -2467,8 +2547,16 @@ msgstr ""
 msgid "not scheduled"
 msgstr ""
 
+#: src/components/routes/web.tsx
+msgid "not this week"
+msgstr ""
+
 #: src/components/day-dial.tsx
 msgid "notes"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Nothing blocked from elsewhere in the last day."
 msgstr ""
 
 #. placeholder {0}: dur(age)
@@ -2793,6 +2881,10 @@ msgstr "Pool 使用量"
 msgid "Port"
 msgstr "端口"
 
+#: src/components/routes/web.tsx
+msgid "Port on this server"
+msgstr ""
+
 #: src/components/containers-table/containers-table-columns.tsx
 msgctxt "Container ports"
 msgid "Ports"
@@ -2831,6 +2923,10 @@ msgstr ""
 #: src/components/day-dial.tsx
 #~ msgid "Problems"
 #~ msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Problems:"
+msgstr ""
 
 #: src/components/live-panels.tsx
 msgid "Process"
@@ -2993,7 +3089,16 @@ msgstr ""
 
 #: src/components/routes/network.tsx
 #: src/components/routes/web.tsx
+#: src/components/routes/web.tsx
 msgid "Requests"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Requests to {site}, newest first"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Requests, newest first"
 msgstr ""
 
 #: src/components/systemd-table/systemd-table.tsx
@@ -3335,14 +3440,25 @@ msgid "Severity"
 msgstr ""
 
 #. placeholder {0}: Math.min(40, filtered.length - limit)
+#. placeholder {0}: Math.min(PAGE, rows.length - shown)
 #. placeholder {0}: needs.length - SHOWN
 #: src/components/needs-you.tsx
 #: src/components/routes/registry.tsx
+#: src/components/routes/web.tsx
 msgid "Show {0} more"
+msgstr ""
+
+#. placeholder {0}: sites.length
+#: src/components/routes/web.tsx
+msgid "Show all {0} sites"
 msgstr ""
 
 #: src/components/needs-you.tsx
 msgid "Show fewer"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Show fewer sites"
 msgstr ""
 
 #: src/components/logs-display.tsx
@@ -3350,10 +3466,18 @@ msgstr ""
 msgid "Show timestamps"
 msgstr "顯示時間戳記"
 
+#. placeholder {0}: visible.length
+#. placeholder {1}: rows.length
+#: src/components/routes/web.tsx
+msgid "Showing {0} of {1}"
+msgstr ""
+
 #: src/components/login/auth-form.tsx
 msgid "Sign in"
 msgstr "登錄"
 
+#: src/components/routes/web.tsx
+#: src/components/routes/web.tsx
 #: src/components/routes/web.tsx
 msgid "sign-in"
 msgstr ""
@@ -3390,7 +3514,12 @@ msgstr ""
 
 #: src/components/routes/web.tsx
 #: src/components/routes/web.tsx
+#: src/components/routes/web.tsx
 msgid "Site"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Sites and ports"
 msgstr ""
 
 #: src/components/routes/capacity.tsx
@@ -3470,6 +3599,10 @@ msgstr ""
 
 #: src/components/routes/web.tsx
 msgid "Stranger"
+msgstr ""
+
+#: src/components/routes/web.tsx
+msgid "Strangers"
 msgstr ""
 
 #: src/components/routes/web.tsx
@@ -4020,6 +4153,11 @@ msgstr ""
 msgid "Updated"
 msgstr "已更新"
 
+#. placeholder {0}: when(web.generated)
+#: src/components/routes/web.tsx
+msgid "Updated {0}"
+msgstr ""
+
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Updated every 10 minutes."
 msgstr "每 10 分鐘更新一次。"
@@ -4116,6 +4254,10 @@ msgid "Visible Fields"
 msgstr "可見欄位"
 
 #: src/components/routes/web.tsx
+msgid "Visitors"
+msgstr ""
+
+#: src/components/routes/web.tsx
 msgid "Visitors (not you)"
 msgstr ""
 
@@ -4165,8 +4307,8 @@ msgid "Webhook / Push notifications"
 msgstr "Webhook / 推送通知"
 
 #: src/components/routes/web.tsx
-msgid "Website"
-msgstr ""
+#~ msgid "Website"
+#~ msgstr ""
 
 #: src/components/routes/report.tsx
 msgid "Weekly report"

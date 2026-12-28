@@ -21,6 +21,8 @@ func TestIsAppRoute(t *testing.T) {
 		{"/network", "/", true},
 		{"/network/", "/", true},
 		{"/web", "/", true},
+		{"/web/homelab", "/", true},
+		{"/web/other", "/", false},
 		{"/web/", "/", true},
 		{"/reports", "/", true},
 		{"/services", "/", true},

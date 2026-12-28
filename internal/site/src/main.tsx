@@ -99,7 +99,9 @@ const App = memo(() => {
 	} else if (page.route === "network") {
 		return <Network />
 	} else if (page.route === "web") {
-		return <Web />
+		return <Web key="web" domain="ohmz.cloud" file="web.json" />
+	} else if (page.route === "web_homelab") {
+		return <Web key="web_homelab" domain="ohmzhomelab.ca" file="web-homelab.json" />
 	} else if (page.route === "reports") {
 		return <Reports />
 	} else if (page.route === "report") {

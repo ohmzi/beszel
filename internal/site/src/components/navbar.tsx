@@ -11,6 +11,7 @@ import {
 	FileTextIcon,
 	GaugeIcon,
 	GlobeIcon,
+	HouseIcon,
 	HardDriveIcon,
 	HeartPulseIcon,
 	ListChecksIcon,
@@ -87,7 +88,13 @@ const SECTIONS = [
 	{
 		route: "web",
 		icon: GlobeIcon,
-		label: "Website",
+		label: "ohmz.cloud",
+		load: () => import("@/components/routes/web"),
+	},
+	{
+		route: "web_homelab",
+		icon: HouseIcon,
+		label: "ohmzhomelab.ca",
 		load: () => import("@/components/routes/web"),
 	},
 	{ divider: true },
