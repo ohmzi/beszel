@@ -1,4 +1,4 @@
-"""The ohmz.cloud access log, enriched for the Website page.
+"""A domain's access log, enriched for the Website pages (one page per domain in `DOMAINS`).
 
 Two sources, merged into one newest-first table with a `host` on every row:
 
@@ -18,6 +18,9 @@ you, on a sign-in host from `[netwatch.signin] hosts`) and `blocked` (Cloudflare
 It is a **server-side** view. There is no client-side tracker, no cookie and no fingerprint: the page behind the hub login
 shows what nginx and Cloudflare already recorded, and the User-Agent is the only device signal. A network organization is the
 owner of the IP, not a person. Corporate NAT, a VPN, or an e-mail security scanner can be the thing that fetched the page.
+
+Every host also gets the local port the Cloudflare tunnel sends it to (cloudflared's live ingress, served on its metrics address)
+and the container or process listening there, so a row reads as "this visitor reached :8989 (sonarr)".
 """
 from __future__ import annotations
 
@@ -27,12 +30,18 @@ import os
 import re
 import sqlite3
 import time
+import urllib.request
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from .. import core
-from . import protect, webgeo
+from . import geofence, protect, webgeo
 
 DOMAIN = "ohmz.cloud"
+# Domain -> the published file its Website page reads.
+DOMAINS = {"ohmz.cloud": "web.json", "ohmzhomelab.ca": "web-homelab.json"}
+# cloudflared's metrics server; /config is its live ingress (hostname -> local service). `[netwatch] tunnel_config_url`.
+TUNNEL_CONFIG_URL = "http://127.0.0.1:20241/config"
 # Hostname -> container whose access log has the visitor address (in the first field or the trailing forwarded one).
 ORIGINS = {
     "home.ohmz.cloud": "omar-iqbal",
@@ -57,15 +66,90 @@ _TIME = "%d/%b/%Y:%H:%M:%S %z"
 
 NOTE = (
     "The network organization is the owner of the IP, not a person. A visit can be an e-mail security scanner, "
-    "a VPN, or a shared cloud network rather than a recruiter. City is approximate. Device is parsed from the User-Agent. "
+    "a VPN, or a shared cloud network rather than a person browsing. City is approximate. Device is parsed from the User-Agent. "
     "Cloudflare rows are hourly totals: the count, the highest status that hour and the kind of path, not the exact page."
 )
 ATTRIBUTION = "IP geolocation by DB-IP (https://db-ip.com)"
 
 
-def in_domain(host: str) -> bool:
+def in_domain(host: str, domain: str = DOMAIN) -> bool:
     h = (host or "").lower().rstrip(".")
-    return h == DOMAIN or h.endswith("." + DOMAIN)
+    return h == domain or h.endswith("." + domain)
+
+
+def _no_shell() -> bool:
+    # The test harness sets this to keep tests off Docker, the host journal and the network. Production never sets it.
+    return bool(os.environ.get("HOMELAB_MAINT_NO_SYSLOG"))
+
+
+def tunnel_ports(url: str = TUNNEL_CONFIG_URL) -> tuple[dict[str, dict], str | None]:
+    """Hostname -> {"service", "port"} from cloudflared's live ingress. Returns (map, error)."""
+    if _no_shell():
+        return {}, "tunnel reader disabled in tests"
+    try:
+        with urllib.request.urlopen(url, timeout=3) as resp:  # noqa: S310 - a fixed local address from config
+            doc = json.load(resp)
+    except (OSError, ValueError) as exc:
+        return {}, f"tunnel config: {exc.__class__.__name__}"
+    return parse_ingress(doc), None
+
+
+def parse_ingress(doc: dict) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for rule in ((doc or {}).get("config") or doc or {}).get("ingress") or []:
+        host, service = (rule.get("hostname") or "").lower().rstrip("."), rule.get("service") or ""
+        if not host or host in out:
+            continue
+        port = None
+        try:
+            parts = urlsplit(service)
+            if parts.hostname in ("localhost", "127.0.0.1", "::1"):
+                port = parts.port or {"http": 80, "https": 443}.get(parts.scheme)
+        except ValueError:
+            pass
+        out[host] = {"service": service[:120], "port": port}
+    return out
+
+
+_BIND = re.compile(r"(?:[\d.]+|\[[^\]]*\]|::):(\d+)->")
+
+
+def _cgroup_container(pid: str) -> str:
+    """The Docker container id a process runs in (a host-network container listens without docker-proxy), or ""."""
+    try:
+        text = open(f"/proc/{pid}/cgroup", encoding="ascii", errors="replace").read()
+    except OSError:
+        return ""
+    m = re.search(r"docker[-/]([0-9a-f]{64})", text)
+    return m.group(1) if m else ""
+
+
+def port_owners() -> dict[int, str]:
+    """Local TCP port -> the container publishing it or listening on it (host network), else the listening process name."""
+    if _no_shell():
+        return {}
+    out: dict[int, str] = {}
+    names: dict[str, str] = {}
+    res = core.sh(["docker", "ps", "--no-trunc", "--format", "{{.ID}}\t{{.Names}}\t{{.Ports}}"], timeout=20)
+    if res.returncode == 0:
+        for line in (res.stdout or "").splitlines():
+            cid, _, rest = line.partition("\t")
+            name, _, ports = rest.partition("\t")
+            names[cid] = name
+            for m in _BIND.finditer(ports):
+                out.setdefault(int(m.group(1)), name)
+    res = core.sh(["ss", "-Hltnp"], timeout=10)
+    if res.returncode == 0:
+        for line in (res.stdout or "").splitlines():
+            cols = line.split()
+            if len(cols) < 6:
+                continue
+            port = cols[3].rsplit(":", 1)[-1]
+            proc = re.search(r'\(\("([^"]+)",pid=(\d+)', " ".join(cols[5:]))
+            if not (port.isdigit() and proc) or proc.group(1) == "docker-proxy":
+                continue
+            out.setdefault(int(port), names.get(_cgroup_container(proc.group(2)), "") or proc.group(1))
+    return out
 
 
 def parse_line(line: str) -> dict | None:
@@ -157,9 +241,7 @@ def parse_ua(ua: str) -> tuple[str, str, str]:
 
 def read_logs(container: str = CONTAINER) -> tuple[list[str], str | None]:
     """The recent Docker log tail for one origin. Returns (lines, error)."""
-    if os.environ.get("HOMELAB_MAINT_NO_SYSLOG"):
-        # The test harness sets this to keep the host journal clean; it also keeps
-        # publish tests from shelling out to Docker. Production never sets it.
+    if _no_shell():
         return [], "log reader disabled in tests"
     result = core.sh(["docker", "logs", "--timestamps", "--tail", "5000", container], timeout=30)
     if result.returncode != 0:
@@ -192,14 +274,14 @@ def _log_rows(host: str, lines: list[str], lo: float) -> tuple[list[dict], float
     return rows, oldest
 
 
-def _edge_rows(db, lo: float, covered: dict[str, float]) -> list[dict]:
+def _edge_rows(db, lo: float, covered: dict[str, float], domain: str = DOMAIN) -> list[dict]:
     """Cloudflare edge rows for the domain since `lo`, one per (hour, host, address). A host in `covered` keeps only the hours
     that end before its origin log starts: the log has the rest, request by request."""
     cur = db.execute(
         "SELECT bucket, lower(host), client_ip, max(country), max(asn), max(status), group_concat(DISTINCT path_class), "
         "sum(count), sum(bytes) FROM edge WHERE bucket >= ? AND (lower(host) = ? OR lower(host) LIKE ?) "
         "GROUP BY bucket, lower(host), client_ip",
-        (int(lo // 3600) * 3600, DOMAIN, "%." + DOMAIN),
+        (int(lo // 3600) * 3600, domain, "%." + domain),
     )
     rows = []
     for bucket, host, ip, country, asn, status, classes, count, size in cur:
@@ -213,15 +295,50 @@ def _edge_rows(db, lo: float, covered: dict[str, float]) -> list[dict]:
     return rows
 
 
+def _geofence(db, now: float, domain: str = DOMAIN) -> dict:
+    """The country block as this domain sees it: its zone's rule, the trusted list, and the last day's requests from a country
+    the host does not allow that Cloudflare answered 403."""
+    st = geofence.state(db)
+    if not st:
+        return {"status": "off"}
+    allowed = {str(c) for c in st.get("countries") or []}
+    wide = st.get("wide") or {}
+    wide_hosts = {h for h in wide.get("hosts") or [] if h == domain or h.endswith("." + domain)}
+    extra = {str(c) for c in wide.get("countries") or []}
+    cur = db.execute(
+        "SELECT lower(host), country, sum(count) FROM edge WHERE bucket >= ? AND status = 403 "
+        "AND (lower(host) = ? OR lower(host) LIKE ?) GROUP BY lower(host), country",
+        (int((now - 86400) // 3600) * 3600, domain, "%." + domain))
+    counts: dict[str, int] = {}
+    for host, country, n in cur:
+        ok = allowed | (extra if host.split(":")[0] in wide_hosts else set())
+        if (country or "") not in ok:
+            counts[country or "??"] = counts.get(country or "??", 0) + int(n or 0)
+    by_country = sorted(([c, n] for c, n in counts.items()), key=lambda r: (-r[1], r[0]))
+    rule = (st.get("rules") or {}).get(domain, "unknown")
+    problems = list(st.get("problems") or [])
+    return {
+        "status": "ok" if rule == "ok" and not problems else "problem",
+        "rule": rule,
+        "countries": sorted(allowed),
+        "wide": {"hosts": sorted(wide_hosts), "countries": sorted(extra)} if wide_hosts else None,
+        "trusted": st.get("trusted") or {},
+        "host": st.get("host") or None,
+        "problems": problems,
+        "checked": st.get("checked"),
+        "blocked_24h": {"requests": sum(n for _, n in by_country), "countries": by_country[:8]},
+    }
+
+
 # Cloudflare security actions that stop or challenge a request. Others (link_maze_injected, log, skip, allow) let it through.
 BLOCK_ACTIONS = ("block", "managed_challenge", "challenge", "js_challenge", "jschallenge")
 
 
-def _blocked(db, lo: float) -> dict[str, int]:
+def _blocked(db, lo: float, domain: str = DOMAIN) -> dict[str, int]:
     """Cloudflare block and challenge events per address on the domain since `lo` (detail is "<action>/<source>")."""
     cur = db.execute(
         "SELECT src, detail FROM events WHERE kind = 'cf_security' AND ts >= ? AND (lower(dst) = ? OR lower(dst) LIKE ?)",
-        (lo, DOMAIN, "%." + DOMAIN))
+        (lo, domain, "%." + domain))
     out: dict[str, int] = {}
     for src, detail in cur:
         if (detail or "").split("/", 1)[0] in BLOCK_ACTIONS:
@@ -267,8 +384,12 @@ def _size(doc: dict) -> int:
 
 
 def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None, geo=None, db=None,
-              cfg: dict | None = None) -> dict:
-    """The web.json document. `logs` (hostname -> lines), `geo`, `db` and `cfg` (the [netwatch] table) are injectable for tests."""
+              cfg: dict | None = None, domain: str = DOMAIN, tunnel: dict[str, dict] | None = None,
+              owners: dict[int, str] | None = None) -> dict:
+    """One domain's Website document (web.json for ohmz.cloud). `logs` (hostname -> lines), `geo`, `db`, `cfg` (the [netwatch]
+    table), `tunnel` (hostname -> {service, port}) and `owners` (port -> container) are injectable for tests."""
+    from ..publish import clean  # local: publish imports this module only from a builder
+
     now = time.time() if now is None else float(now)
     lo = now - WINDOW_S
     if cfg is None:
@@ -276,8 +397,14 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
             cfg = core.load_config().get("netwatch") or {}
         except Exception:  # noqa: BLE001
             cfg = {}
-    origins = {h.lower(): c for h, c in (cfg.get("web_origins") or ORIGINS).items() if in_domain(h)}
-    private = sorted({h.lower() for h in ((cfg.get("signin") or {}).get("hosts") or []) if in_domain(h)})
+    origins = {h.lower(): c for h, c in (cfg.get("web_origins") or ORIGINS).items() if in_domain(h, domain)}
+    private = sorted({h.lower() for h in ((cfg.get("signin") or {}).get("hosts") or []) if in_domain(h, domain)})
+    tunnel_error = None
+    if tunnel is None:
+        tunnel, tunnel_error = tunnel_ports(cfg.get("tunnel_config_url") or TUNNEL_CONFIG_URL)
+    tunnel = {h: v for h, v in tunnel.items() if in_domain(h, domain)}
+    if owners is None:
+        owners = port_owners()
 
     # Origin logs.
     rows: list[dict] = []
@@ -301,13 +428,15 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
     if own_db:
         db, cf_error = _open_store()
     blocked: dict[str, int] = {}
+    fence: dict = {"status": "off"}
     mine = lambda ip: False  # noqa: E731
     cf_rows: list[dict] = []
     if db is not None:
         try:
-            cf_rows = _edge_rows(db, lo, covered)
-            blocked = _blocked(db, lo)
+            cf_rows = _edge_rows(db, lo, covered, domain)
+            blocked = _blocked(db, lo, domain)
             mine = _mine(db, now)
+            fence = _geofence(db, now, domain)
         except sqlite3.Error as exc:
             cf_error = f"store: {exc.__class__.__name__}"
         finally:
@@ -337,11 +466,22 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
             s["_strangers"].add(row["ip"])
         if row["blocked"]:
             s["_blocked"].add(row["ip"])
+    for host in tunnel:                      # a tunnel host nobody reached this week still has a port to show
+        sites.setdefault(host, {"host": host, "private": host in private, "source": "cf", "requests": 0, "you": 0,
+                                "last": None, "_ips": set(), "_strangers": set(), "_blocked": set()})
+
+    def port_of(host: str) -> tuple[int | None, str]:
+        port = (tunnel.get(host) or {}).get("port")
+        return port, (owners.get(port, "") if port else "")
+
     site_list = []
-    for s in sorted(sites.values(), key=lambda s: -s["requests"]):
+    for s in sorted(sites.values(), key=lambda s: (-s["requests"], s["host"])):
+        port, app = port_of(s["host"])
         site_list.append({"host": s["host"], "private": s["private"], "source": s["source"], "requests": s["requests"],
                           "you": s["you"], "visitors": len(s["_ips"]), "strangers": len(s["_strangers"]),
-                          "blocked": len(s["_blocked"]), "last": int(s["last"])})
+                          "blocked": len(s["_blocked"]), "last": int(s["last"]) if s["last"] is not None else None,
+                          "tunnel": s["host"] in tunnel, "port": port, "app": clean(app, 80),
+                          "service": clean((tunnel.get(s["host"]) or {}).get("service", ""), 120)})
     total = len(rows)
     rows = rows[:ROWS_MAX]
 
@@ -349,8 +489,6 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
     if own_geo:
         geo = webgeo.GeoLookup()
     geo_ok = getattr(geo, "conn", None) is not None
-
-    from ..publish import clean  # local: publish imports this module only from a builder
 
     cache: dict[str, dict] = {}
     out = []
@@ -362,6 +500,7 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
         out.append({
             "ts": int(row["ts"]),
             "host": clean(row["host"], 120),
+            "port": port_of(row["host"])[0],
             "source": row["source"],
             "count": row["count"],
             "ip": clean(ip, 64),
@@ -388,7 +527,7 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
     doc = {
         "generated": now,
         "available": bool(out),
-        "domain": DOMAIN,
+        "domain": domain,
         "rows": out,
         "total": total,
         "sites": site_list,
@@ -398,7 +537,10 @@ def build_web(now: float | None = None, logs: dict[str, list[str]] | None = None
             "logs": log_sources,
             "cloudflare": {"status": cf_status, "error": None if cf_status in ("ok", "empty") else cf_error},
             "geo": {"status": "ok" if geo_ok else "missing"},
+            "tunnel": {"status": "ok" if tunnel else ("error" if tunnel_error else "empty"), "error": tunnel_error,
+                       "hosts": len(tunnel)},
         },
+        "geofence": fence,
         "note": NOTE,
         "attribution": ATTRIBUTION,
     }

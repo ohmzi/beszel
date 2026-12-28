@@ -22,7 +22,7 @@ WHY_MAX = 120
 TALKERS_MAX = 120
 SUMMARY_MAX = 140
 EDGE_SOURCE = "cloudflare"
-KNOWN_SOURCES = ("sockets", "kernel", "auth", "plex", "cloudflare", "tunnel", "signins")
+KNOWN_SOURCES = ("sockets", "kernel", "auth", "plex", "cloudflare", "tunnel", "signins", "geofence")
 FLOW_DIRECTIONS = ("in", "out", "svc", "lan")
 
 

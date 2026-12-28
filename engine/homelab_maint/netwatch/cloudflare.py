@@ -1,7 +1,8 @@
 """netwatch.cloudflare: a small stdlib client for Cloudflare's v4 REST API and GraphQL Analytics API.
 
-Read-mostly: zones, tunnel hostnames, edge request counts, firewall events, and per-zone IP access rules (the only write
-path, used for blocks the owner asked for). The token is read lazily from a file, cached privately, sent only in the
+Read-mostly: zones, tunnel hostnames, edge request counts, firewall events, per-zone IP access rules and WAF custom rules.
+Two write paths: IP access rules (blocks the owner asked for) and the items of one account IP list (the country block's
+trusted addresses, see geofence.py). The token is read lazily from a file, cached privately, sent only in the
 Authorization header, and never placed in a reason, an exception, a repr or a log line.
 
 `http` is called like urllib.request.urlopen(request, timeout=...) so tests inject a fake. Every failure surfaces as
@@ -112,7 +113,7 @@ class CF:
             text = text.replace(self._tok, "[token]")
         return " ".join("".join(ch if ch.isprintable() else " " for ch in text).split())
 
-    def _request(self, method: str, path: str, body: dict | None = None, query: dict | None = None) -> dict:
+    def _request(self, method: str, path: str, body: dict | list | None = None, query: dict | None = None) -> dict:
         token = self._load_token()
         url = BASE_URL + path + (f"?{urlencode(query)}" if query else "")
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
@@ -250,7 +251,29 @@ class CF:
     def list_access_rules(self, zone_id: str) -> list[dict]:
         return self._paged(f"/zones/{quote(zone_id, safe='')}/firewall/access_rules/rules", {}, 100)
 
-    # ---- writes (IP access rules only) ---------------------------------------------------------------------------------
+    def custom_rules(self, zone_id: str) -> list[dict]:
+        """The zone's WAF custom rules (phase http_request_firewall_custom). A zone that never had one has no entrypoint
+        ruleset: Cloudflare answers 404, which is an empty list here."""
+        try:
+            payload = self._request(
+                "GET", f"/zones/{quote(zone_id, safe='')}/rulesets/phases/http_request_firewall_custom/entrypoint")
+        except CFUnavailable as exc:
+            if exc.reason == "http-404":
+                return []
+            raise
+        with _parsing():
+            return [r for r in _as_list((payload.get("result") or {}).get("rules")) if isinstance(r, dict)]
+
+    def find_list(self, name: str) -> str | None:
+        """The id of the account IP list called `name`, or None."""
+        payload = self._request("GET", f"/accounts/{quote(self._account(), safe='')}/rules/lists")
+        with _parsing():
+            for row in _as_list(payload.get("result")):
+                if isinstance(row, dict) and row.get("name") == name and row.get("kind", "ip") == "ip":
+                    return str(row["id"])
+        return None
+
+    # ---- writes (IP access rules, one IP list) ---------------------------------------------------------------------------------
 
     def create_access_rule(self, zone_id: str, ip: str, note: str) -> str:
         """Block one address on a zone. Returns the new rule id."""
@@ -268,3 +291,9 @@ class CF:
             "DELETE",
             f"/zones/{quote(zone_id, safe='')}/firewall/access_rules/rules/{quote(rule_id, safe='')}",
         )
+
+    def replace_list_items(self, list_id: str, items: list[tuple[str, str]]) -> None:
+        """Make the IP list hold exactly `items`, (address or CIDR, comment) pairs. Cloudflare applies it asynchronously."""
+        body = [{"ip": ip, "comment": comment[:500]} for ip, comment in items]
+        self._request(
+            "PUT", f"/accounts/{quote(self._account(), safe='')}/rules/lists/{quote(list_id, safe='')}/items", body)

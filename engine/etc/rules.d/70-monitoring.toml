@@ -95,6 +95,18 @@ keep_days = 30
 [rule.params.signin]
 hosts = []
 
+# Optional: the Cloudflare country block (netwatch/geofence.py). With this table the collector keeps the account IP list `list`
+# (the trusted addresses a "manual: geofence" WAF custom rule lets through) and checks that rule is on every zone. The token
+# then needs Account > Account Rule Lists > Write (dashboard: Account Filter Lists > Edit) and Zone > Zone WAF > Read.
+# [rule.params.geofence]
+# list = "homelab_trusted"
+# countries = ["US", "CA"]            # pass on every host
+# wide_hosts = []                     # hosts that also pass wide_countries (the apps family uses)
+# wide_countries = []
+# allow = []                          # addresses or networks always let in
+# host_ports = []                     # ports forwarded straight to this host (not via Cloudflare): nft drops NEW connections
+# host_countries = []                 # ...from outside these countries (default countries + wide_countries), the list, private
+
 [[rule]]
 id = "live.service.plex"
 title = "Live tab tile: Plex"

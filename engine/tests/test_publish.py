@@ -37,7 +37,7 @@ NEW_FILES = ["routine.json", "incidents.json", "slo.json", "pressure.json", "job
              "migration.json"]
 SELF_FILES = ["self.json"]                            # SPEC6 S6: the pipeline's own health (tasks.self_health.export), after migration.json
 NETWORK_FILES = ["network.json"]                      # Network Watch (netwatch/export.py), after self.json: written even without the store (available: false)
-WEB_FILES = ["web.json"]                             # home.ohmz.cloud access log (netwatch/weblog.py), after network.json
+WEB_FILES = ["web.json", "web-homelab.json"]         # ohmz.cloud and ohmzhomelab.ca access logs (netwatch/weblog.py), after network.json
 ALL_FILES = FILES + NEW_FILES + SELF_FILES + NETWORK_FILES + WEB_FILES            # what publish() returns when no report has been generated yet (the `env` fixture has no registry)
 REGISTRY_FILES = ["rules.json", "rules-history.json", "manifest.json"]      # SPEC6 S5: written LAST, by _publish_registry (the `env` fixture stubs it)
 OPTIONAL_FILES = ["jobs.json", "monitors.json", "notifications.json", "migration.json", "self.json"]     # their module may be absent

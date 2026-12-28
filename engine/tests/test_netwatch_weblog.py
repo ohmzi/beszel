@@ -1,4 +1,4 @@
-"""Tests for the ohmz.cloud access-log export: parsing, filtering, UA parsing, network enrichment, Cloudflare rows and tags."""
+"""Tests for the per-domain access-log export (ohmz.cloud, ohmzhomelab.ca): parsing, filtering, UA parsing, network enrichment, Cloudflare rows and tags."""
 import conftest  # noqa: F401  (points HOMELAB_MAINT_* at tmp dirs before homelab_maint.core is imported)
 
 import sqlite3
@@ -121,7 +121,8 @@ def test_cloudflare_rows_cover_hosts_without_a_log_and_merge_per_hour():
         ("tday.ohmz.cloud", "cf", 5, 404, "auth_login,other")]
     assert doc["rows"][0]["stranger"] is True
     assert doc["sites"] == [{"host": "tday.ohmz.cloud", "private": True, "source": "cf", "requests": 5, "you": 0,
-                             "visitors": 1, "strangers": 1, "blocked": 0, "last": HOUR}]
+                             "visitors": 1, "strangers": 1, "blocked": 0, "last": HOUR, "tunnel": False, "port": None,
+                             "app": "", "service": ""}]
     assert doc["private"] == ["tday.ohmz.cloud"]
 
 
@@ -167,3 +168,77 @@ def test_no_store_still_publishes_the_logs():
     doc = weblog.build_web(now=NOW, logs={HOME: [_nginx("8.8.8.8", "/")]}, geo=FakeGeo(), cfg=CFG)
     assert doc["available"] is True
     assert doc["sources"]["cloudflare"]["status"] == "missing"
+
+
+def test_the_homelab_domain_gets_its_own_rows_ports_and_quiet_hosts():
+    db = _db(
+        edge=[(HOUR, "sonarr.ohmzhomelab.ca", "9.9.9.9", 200, "other", 4),
+              (HOUR, "tday.ohmz.cloud", "9.9.9.9", 200, "other", 3)],               # the other domain: left out
+        events=[(RECENT, "9.9.9.9", "sonarr.ohmzhomelab.ca", "block/firewallManaged")])
+    tunnel = weblog.parse_ingress({"config": {"ingress": [
+        {"hostname": "sonarr.ohmzhomelab.ca", "service": "http://localhost:8989"},
+        {"hostname": "Goodreads.ohmzhomelab.ca", "service": "http://127.0.0.1:8091"},
+        {"hostname": "tday.ohmz.cloud", "service": "http://localhost:2525"},
+        {"service": "http_status:404"}]}})
+    doc = weblog.build_web(now=NOW, logs={}, geo=FakeGeo(), db=db, cfg=CFG, domain="ohmzhomelab.ca", tunnel=tunnel,
+                           owners={8989: "sonarr"})
+    assert doc["domain"] == "ohmzhomelab.ca"
+    assert [(r["host"], r["port"], r["count"], r["blocked"]) for r in doc["rows"]] == [("sonarr.ohmzhomelab.ca", 8989, 4, 1)]
+    assert doc["private"] == ["maintainer.ohmzhomelab.ca"]
+    assert [(s["host"], s["requests"], s["port"], s["app"], s["tunnel"]) for s in doc["sites"]] == [
+        ("sonarr.ohmzhomelab.ca", 4, 8989, "sonarr", True),
+        ("goodreads.ohmzhomelab.ca", 0, 8091, "", True)]                       # reached by nobody, still listed
+    assert doc["sites"][1]["last"] is None
+    assert doc["sources"]["tunnel"] == {"status": "ok", "error": None, "hosts": 2}
+    assert doc["sources"]["logs"] == {}
+
+
+def test_parse_ingress_ports():
+    got = weblog.parse_ingress({"ingress": [
+        {"hostname": "a.x", "service": "https://localhost:5464"},
+        {"hostname": "b.x", "service": "http://localhost"},
+        {"hostname": "c.x", "service": "http://10.0.0.5:80"},                     # not this server
+        {"hostname": "a.x", "service": "http://localhost:1"}]})                   # first rule wins, as in cloudflared
+    assert {h: v["port"] for h, v in got.items()} == {"a.x": 5464, "b.x": 80, "c.x": None}
+
+
+def test_port_owners_prefers_the_container(monkeypatch):
+    import subprocess
+    monkeypatch.setattr(weblog, "_no_shell", lambda: False)
+    cid = "a" * 64
+    out = {"docker": (f"{'b' * 64}\tsonarr\t0.0.0.0:8989->8989/tcp, [::]:8989->8989/tcp\n"
+                      f"{'c' * 64}\tsure-web\t127.0.0.1:7301->3000/tcp\n{'d' * 64}\tworker\t3000/tcp\n"
+                      f"{cid}\thomarr\t\n"),
+           "ss": ('LISTEN 0 4096 0.0.0.0:8989 0.0.0.0:* users:(("docker-proxy",pid=1,fd=8))\n'
+                  'LISTEN 0 511 0.0.0.0:7575 0.0.0.0:* users:(("nginx",pid=3,fd=6),("nginx",pid=4,fd=6))\n'
+                  'LISTEN 0 4096 *:32400 *:* users:(("Plex Media Serv",pid=2,fd=9))\n')}
+    monkeypatch.setattr(weblog.core, "sh", lambda cmd, timeout=0: subprocess.CompletedProcess(cmd, 0, out[cmd[0]], ""))
+    monkeypatch.setattr(weblog, "_cgroup_container", lambda pid: cid if pid == "3" else "")
+    assert weblog.port_owners() == {8989: "sonarr", 7301: "sure-web", 7575: "homarr", 32400: "Plex Media Serv"}
+
+
+def test_the_page_shows_the_country_block_for_its_own_zone(tmp_path):
+    import json as _json
+    from homelab_maint.netwatch import geofence as _gf, store as _store
+    from homelab_maint.netwatch.model import EdgeRow as _Edge
+    db = _store.open_db(tmp_path / "g.db")
+    now = 1_800_000_000.0
+    assert weblog._geofence(db, now, "ohmz.cloud") == {"status": "off"}
+    _store.meta_set(db, _gf.STATE_KEY, _json.dumps({
+        "countries": ["CA", "US"], "wide": {"hosts": ["photos.ohmz.cloud"], "countries": ["NZ"]},
+        "rules": {"ohmz.cloud": "ok", "ohmzhomelab.ca": "missing"},
+        "trusted": {"allow": 0, "signin": 3, "second": 1}, "problems": ["missing:ohmzhomelab.ca"], "checked": now}))
+    _store.upsert_edge(db, [
+        _Edge(int(now) - 600, "z", "photos.ohmz.cloud", "45.1.1.1", "DE", 0, 403, "", 4, 0),
+        _Edge(int(now) - 600, "z", "photos.ohmz.cloud", "45.1.1.2", "CA", 0, 403, "", 9, 0),   # allowed country: not counted
+        _Edge(int(now) - 600, "z", "photos.ohmz.cloud", "45.1.1.4", "NZ", 0, 403, "", 5, 0),   # allowed on photos only
+        _Edge(int(now) - 600, "z", "sure.ohmz.cloud", "45.1.1.5", "NZ", 0, 403, "", 3, 0),     # not allowed on other hosts
+        _Edge(int(now) - 600, "z", "a.ohmzhomelab.ca", "45.1.1.3", "FR", 0, 403, "", 2, 0),   # other domain
+    ])
+    got = weblog._geofence(db, now, "ohmz.cloud")
+    assert got["rule"] == "ok" and got["status"] == "problem"       # the other zone's problem still shows
+    assert got["blocked_24h"] == {"requests": 7, "countries": [["DE", 4], ["NZ", 3]]}
+    assert got["wide"] == {"hosts": ["photos.ohmz.cloud"], "countries": ["NZ"]}
+    other = weblog._geofence(db, now, "ohmzhomelab.ca")
+    assert other["rule"] == "missing" and other["wide"] is None
+    db.close()

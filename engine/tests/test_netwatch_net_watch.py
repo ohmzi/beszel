@@ -28,7 +28,7 @@ TOPO = entities.Topology(
     listening=set(),
     host_ips=frozenset({ipaddress.ip_address("192.168.40.2")}),
 )
-SOURCES = ("sockets", "kernel", "auth", "plex", "cloudflare", "tunnel", "signins")
+SOURCES = ("sockets", "kernel", "auth", "plex", "cloudflare", "tunnel", "signins", "geofence")
 
 
 @pytest.fixture
@@ -319,10 +319,10 @@ def test_an_empty_store_is_not_stale_at_first_then_warns_and_names_the_missing_s
     later = NOW + 31 * MIN
     res = _run(later)
     assert res.status == "warn"
-    assert res.summary.startswith("Network: 7 sources stale: ")
-    for name in ("sockets", "kernel", "auth", "plex", "cloudflare", "tunnel", "signins"):
+    assert res.summary.startswith("Network: 8 sources stale: ")
+    for name in SOURCES:
         assert name in res.summary
-    assert res.metrics["stale_sources"] == 7
+    assert res.metrics["stale_sources"] == 8
 
 
 def test_new_peers_share_one_issue_and_another_rule_changes_it(env):
